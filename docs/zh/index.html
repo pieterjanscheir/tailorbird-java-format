@@ -210,7 +210,7 @@ tailorbird-java-format/build/install/tailorbird/bin/tailorbird --config tailorbi
 files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
 [ -z "$files" ] || tailorbird --config tailorbird.yml --dry-run --set-exit-if-changed $files</code></pre>
 <p>将 <code>--dry-run --set-exit-if-changed</code> 换成 <code>--replace</code> 再运行一次即可修复。钩子检查的是磁盘上的文件内容，而不只是暂存的改动。</p>
-<p>只指定 <code>--tailorbird</code> 而不指定 <code>--config</code> 时，会使用 classpath 上的 <code>tailorbird.yml</code>；如果没有，则使用 Tailorbird 的默认值。<code>--palantir</code> 的效果相同，保留它是因为上游插件会传入这个参数；它不会生成 Palantir 风格。如需 Palantir 风格，请使用包含 <a href="#presets"><code>preset: palantir</code></a> 的设置文件。</p>
+<p>只指定 <code>--tailorbird</code> 而不指定 <code>--config</code> 时，会使用 classpath 上的 <code>tailorbird.yml</code>（由构建插件配置）。如果 classpath 上没有，每个文件会使用离它最近的 <code>tailorbird.yml</code>：从文件所在目录向上查找，到 Git 仓库根目录为止，与 <code>.editorconfig</code> 相同。因此，把设置文件放在项目根目录后，运行 <code>tailorbird --tailorbird --replace src/main/java/Example.java</code> 即可。标准输入从 <code>--assume-filename</code> 所在目录开始查找，未指定时从当前目录开始。找不到文件时使用 Tailorbird 的默认值；<code>--config</code> 始终优先。<code>--palantir</code> 的效果相同，保留它是因为上游插件会传入这个参数；它不会生成 Palantir 风格。如需 Palantir 风格，请使用包含 <a href="#presets"><code>preset: palantir</code></a> 的设置文件。</p>
 <p>如果只想检查而不修改任何内容（例如在 CI 或 pre-commit 钩子中），请使用 <code>--diff --set-exit-if-changed</code>。它会以统一 diff 格式输出格式化器将要做的修改；只要有任何修改，就以退出码 1 结束。这个 diff 可以用 <code>patch -p0</code> 或 <code>git apply -p0</code> 应用：</p>
 <pre><code>tailorbird-java-format/build/install/tailorbird-java-format/bin/tailorbird-java-format \
     --config tailorbird.yml --diff --set-exit-if-changed src/main/java/Example.java</code></pre>

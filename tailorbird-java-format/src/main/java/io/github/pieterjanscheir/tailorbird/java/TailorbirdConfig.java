@@ -37,6 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 
@@ -148,6 +149,16 @@ public final class TailorbirdConfig {
      * @throws TailorbirdConfigException when the file can't be read, is invalid, or is on the classpath twice
      */
     public static TailorbirdRules load(ClassLoader classLoader) {
+        return loadIfPresent(classLoader).orElseGet(TailorbirdRules::defaults);
+    }
+
+    /**
+     * Reads {@value #FILE_NAME} from the root of {@code classLoader}'s classpath, or returns empty when there is none,
+     * so the command line can look for one next to the files it formats instead (#46).
+     *
+     * @throws TailorbirdConfigException when the file can't be read, is invalid, or is on the classpath twice
+     */
+    static Optional<TailorbirdRules> loadIfPresent(ClassLoader classLoader) {
         // Keyed by location, so the same file found as a resource and as an entry counts once.
         Map<String, URL> files = new LinkedHashMap<>();
         try {
@@ -159,7 +170,7 @@ public final class TailorbirdConfig {
         }
         classpathEntries(classLoader).forEach(files::putIfAbsent);
         if (files.isEmpty()) {
-            return TailorbirdRules.defaults();
+            return Optional.empty();
         }
         if (files.size() > 1) {
             throw new TailorbirdConfigException("Found " + FILE_NAME
@@ -167,7 +178,7 @@ public final class TailorbirdConfig {
         }
         URL file = files.values().iterator().next();
         try (InputStream in = file.openStream()) {
-            return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8), file.toString());
+            return Optional.of(parse(new String(in.readAllBytes(), StandardCharsets.UTF_8), file.toString()));
         } catch (IOException e) {
             throw new TailorbirdConfigException("Could not read " + file, e);
         }

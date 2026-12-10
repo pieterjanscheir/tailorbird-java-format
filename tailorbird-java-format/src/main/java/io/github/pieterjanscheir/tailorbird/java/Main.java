@@ -59,9 +59,28 @@ public final class Main {
     private final PrintWriter errWriter;
     private final InputStream inStream;
 
-    /** Tailorbird: the rules for this run, set by {@link #format}; {@code null} for the Google and AOSP styles. */
+    /**
+     * Tailorbird: the rules for every file of this run, set by {@link #format}; {@code null} for the Google and AOSP
+     * styles, and when {@link #configLookup} finds each file's rules.
+     */
     @Nullable
     private TailorbirdRules rules;
+
+    /** Tailorbird: finds each file's tailorbird.yml when neither --config nor the classpath gives one (#46). */
+    @Nullable
+    private ConfigLookup configLookup;
+
+    /** Tailorbird: the rules for a file in {@code folder}. */
+    @Nullable
+    private TailorbirdRules rulesFor(Path folder) {
+        return configLookup != null ? configLookup.rulesFor(folder) : rules;
+    }
+
+    /** Tailorbird: the folder of {@code file}, resolved against the current folder. */
+    private static Path folderOf(Path file) {
+        Path parent = file.toAbsolutePath().normalize().getParent();
+        return parent != null ? parent : file.toAbsolutePath();
+    }
 
     public Main(PrintWriter outWriter, PrintWriter errWriter, InputStream inStream) {
         this.outWriter = outWriter;
@@ -128,12 +147,20 @@ public final class Main {
                 .build();
         // Tailorbird: --palantir formats with Tailorbird's rules, from a tailorbird.yml on the classpath if any.
         // The upstream IntelliJ plugin and the native-image formatter run this class with --palantir, and their
-        // arguments can't be changed from here.
+        // arguments can't be changed from here. The classpath file is what a build plugin was set up with, so it
+        // wins over a file found next to the code; without either, each file uses the nearest tailorbird.yml (#46).
+        this.rules = null;
+        this.configLookup = null;
         if (parameters.tailorbirdConfig().isPresent()) {
             this.rules = TailorbirdConfig.load(
                     Paths.get(parameters.tailorbirdConfig().get()));
-        } else {
-            this.rules = parameters.palantirStyle() ? TailorbirdConfig.load(Main.class.getClassLoader()) : null;
+        } else if (parameters.palantirStyle()) {
+            Optional<TailorbirdRules> onClasspath = TailorbirdConfig.loadIfPresent(Main.class.getClassLoader());
+            if (onClasspath.isPresent()) {
+                this.rules = onClasspath.get();
+            } else {
+                this.configLookup = new ConfigLookup(TailorbirdRules.defaults());
+            }
         }
 
         if (parameters.stdin()) {
@@ -223,8 +250,17 @@ public final class Main {
             String input;
             try {
                 input = new String(Files.readAllBytes(path), UTF_8);
+                TailorbirdRules fileRules;
+                try {
+                    fileRules = rulesFor(folderOf(path));
+                } catch (TailorbirdConfig.TailorbirdConfigException e) {
+                    // Tailorbird: an invalid tailorbird.yml stops the run, as it does with --config.
+                    executorService.shutdownNow();
+                    throw e;
+                }
                 inputs.put(path, input);
-                results.put(path, executorService.submit(new FormatFileCallable(parameters, input, options, rules)));
+                results.put(
+                        path, executorService.submit(new FormatFileCallable(parameters, input, options, fileRules)));
             } catch (IOException e) {
                 errWriter.println(fileName + ": could not read file: " + e.getMessage());
                 allOk = false;
@@ -293,7 +329,12 @@ public final class Main {
         String stdinFilename = parameters.assumeFilename().orElse(STDIN_FILENAME);
         boolean ok = true;
         try {
-            String output = new FormatFileCallable(parameters, input, options, rules).call();
+            // Tailorbird: standard input uses the tailorbird.yml nearest to --assume-filename, or the current folder.
+            TailorbirdRules stdinRules = rulesFor(parameters
+                    .assumeFilename()
+                    .map(name -> folderOf(Paths.get(name)))
+                    .orElseGet(() -> Paths.get("").toAbsolutePath()));
+            String output = new FormatFileCallable(parameters, input, options, stdinRules).call();
             boolean changed = !input.equals(output);
             if (changed && parameters.setExitIfChanged()) {
                 ok = false;
