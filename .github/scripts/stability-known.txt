@@ -13,3 +13,7 @@ formatter-testdata palantir testdata/B21647014.java #40
 formatter-testdata google testdata/B21647014.java #40
 formatter-testdata google tailorbird-testdata/StringConcatLineBreaks.java #54
 formatter-testdata google tailorbird-testdata/StringConcatLineBreaksGoogle.java #54
+formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuation.java #53
+formatter-testdata google tailorbird-testdata/TrailingCommentContinuation.java #53
+formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuationGoogle.java #53
+formatter-testdata google tailorbird-testdata/TrailingCommentContinuationGoogle.java #53
