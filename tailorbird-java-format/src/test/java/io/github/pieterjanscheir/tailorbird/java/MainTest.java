@@ -72,8 +72,8 @@ public class MainTest {
             String usage = e.getMessage();
 
             // Check that doc links are included.
-            assertThat(usage).contains("https://github.com/palantir/palantir-java-format");
-            assertThat(usage).contains("Usage: palantir-java-format");
+            assertThat(usage).contains("https://github.com/pieterjanscheir/tailorbird-java-format");
+            assertThat(usage).contains("Usage: tailorbird");
 
             // Sanity check that a flag and description is in included.
             assertThat(usage).contains("--length");
@@ -90,7 +90,7 @@ public class MainTest {
         StringWriter err = new StringWriter();
         Main main = new Main(new PrintWriter(out, true), new PrintWriter(err, true), System.in);
         assertThat(main.format("-version")).isEqualTo(0);
-        assertThat(err.toString()).contains("palantir-java-format: Version ");
+        assertThat(err.toString()).contains("tailorbird: Version ");
     }
 
     @Test
@@ -116,7 +116,7 @@ public class MainTest {
         process.waitFor();
         String err = new String(ByteStreams.toByteArray(process.getErrorStream()), UTF_8);
         assertThat(err).contains("no files were provided");
-        assertThat(err).contains("Usage: palantir-java-format");
+        assertThat(err).contains("Usage: tailorbird");
         assertThat(process.exitValue()).isEqualTo(2);
     }
 
@@ -125,7 +125,7 @@ public class MainTest {
         Process process = formatterMain("--help").start();
         process.waitFor();
         String err = new String(ByteStreams.toByteArray(process.getErrorStream()), UTF_8);
-        assertThat(err).contains("Usage: palantir-java-format");
+        assertThat(err).contains("Usage: tailorbird");
         assertThat(process.exitValue()).isEqualTo(0);
     }
 

@@ -52,7 +52,7 @@ public final class Main {
     private static final String STDIN_FILENAME = "<stdin>";
 
     static String versionString() {
-        return "palantir-java-format: Version " + Main.class.getPackage().getImplementationVersion();
+        return "tailorbird: Version " + Main.class.getPackage().getImplementationVersion();
     }
 
     private final PrintWriter outWriter;
