@@ -41,6 +41,7 @@ public final class TailorbirdRules {
 
     private final int lineLength;
     private final int methodChainColumnLimit;
+    private final boolean trailingCommentContinuation;
     private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
@@ -73,6 +74,7 @@ public final class TailorbirdRules {
     private TailorbirdRules(Builder b) {
         this.lineLength = b.lineLength;
         this.methodChainColumnLimit = b.methodChainColumnLimit;
+        this.trailingCommentContinuation = b.trailingCommentContinuation;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
@@ -130,6 +132,7 @@ public final class TailorbirdRules {
     private static Builder palantir(Builder builder) {
         return builder.lineLength(120)
                 .keepStringConcatLineBreaks(false)
+                .trailingCommentContinuation(false)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -191,6 +194,16 @@ public final class TailorbirdRules {
      */
     public int methodChainColumnLimit() {
         return methodChainColumnLimit;
+    }
+
+    /**
+     * Whether a {@code //} comment on the line below a trailing {@code //} comment, starting at the same column,
+     * continues it. That is how a trailing comment that doesn't fit is wrapped, so with this the next run leaves the
+     * wrapped comment where it is; upstream moves its second line to the code's indentation (#53). {@code true} by
+     * default, {@code false} in the {@code palantir} and {@code google} presets.
+     */
+    public boolean trailingCommentContinuation() {
+        return trailingCommentContinuation;
     }
 
     /**
@@ -361,6 +374,7 @@ public final class TailorbirdRules {
         TailorbirdRules o = (TailorbirdRules) other;
         return lineLength == o.lineLength
                 && methodChainColumnLimit == o.methodChainColumnLimit
+                && trailingCommentContinuation == o.trailingCommentContinuation
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
@@ -396,6 +410,7 @@ public final class TailorbirdRules {
         return Objects.hash(
                 lineLength,
                 methodChainColumnLimit,
+                trailingCommentContinuation,
                 keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
@@ -436,6 +451,7 @@ public final class TailorbirdRules {
     public static final class Builder {
         private int lineLength = 120;
         private int methodChainColumnLimit = 80;
+        private boolean trailingCommentContinuation = true;
         private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
@@ -636,6 +652,11 @@ public final class TailorbirdRules {
 
         public Builder keepStringConcatLineBreaks(boolean value) {
             this.keepStringConcatLineBreaks = value;
+            return this;
+        }
+
+        public Builder trailingCommentContinuation(boolean value) {
+            this.trailingCommentContinuation = value;
             return this;
         }
 

@@ -1,7 +1,6 @@
 # Files that check-stability.sh knows are unstable: project, preset, path in the project, then the issue.
 # They are reported as warnings instead of failing the check. Remove a line once its issue is fixed; the check
 # says when a listed file has become stable.
-jackson-databind tailorbird src/test/java/com/fasterxml/jackson/databind/node/JsonNodeFindMethodsTest.java #53
 jackson-databind palantir src/test/java/com/fasterxml/jackson/databind/node/JsonNodeFindMethodsTest.java #53
 jackson-databind palantir src/test-jdk17/java/com/fasterxml/jackson/databind/records/RecordExplicitCreatorsTest.java #53
 jackson-databind google src/main/java/com/fasterxml/jackson/databind/introspect/POJOPropertiesCollector.java #53
@@ -14,3 +13,7 @@ formatter-testdata palantir testdata/B21647014.java #40
 formatter-testdata google testdata/B21647014.java #40
 formatter-testdata google tailorbird-testdata/StringConcatLineBreaks.java #54
 formatter-testdata google tailorbird-testdata/StringConcatLineBreaksGoogle.java #54
+formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuation.java #53
+formatter-testdata google tailorbird-testdata/TrailingCommentContinuation.java #53
+formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuationGoogle.java #53
+formatter-testdata google tailorbird-testdata/TrailingCommentContinuationGoogle.java #53

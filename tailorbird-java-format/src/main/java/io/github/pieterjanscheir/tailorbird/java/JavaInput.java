@@ -18,6 +18,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.Iterables.getLast;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Suppliers;
 import com.google.common.base.Verify;
@@ -71,7 +72,8 @@ public final class JavaInput extends Input {
      * the {@link Tok}s equals the input. Each Input ends with a token EOF {@link Tok}, with empty text.
      *
      * <p>A {@code /*} comment possibly contains newlines; a {@code //} comment does not contain the terminating newline
-     * character, but is followed by a newline {@link Tok}.
+     * character, but is followed by a newline {@link Tok}. Tailorbird: with {@code trailingCommentContinuation}, a
+     * {@code //} comment can span several lines (see {@link #mergeTrailingCommentContinuations}).
      */
     @Immutable
     static final class Tok implements Input.Tok {
@@ -248,6 +250,8 @@ public final class JavaInput extends Input {
     private final String text; // The input.
     private final Supplier<String> lineSeparator = Suppliers.memoize(() -> Newlines.guessLineSeparator(getText()));
     private int kN; // The number of numbered toks (tokens or comments), excluding the EOF.
+    // Tailorbird: whether a wrapped trailing // comment is read back as one comment (#53).
+    private final boolean trailingCommentContinuation;
 
     /*
      * The following lists record the sequential indices of the {@code Tok}s on each input line. (Only
@@ -274,7 +278,17 @@ public final class JavaInput extends Input {
      */
     @SuppressWarnings("for-rollout:NullAway")
     public JavaInput(String text) throws FormatterException {
+        this(text, false);
+    }
+
+    /**
+     * Tailorbird: an input whose wrapped trailing {@code //} comments are read back as one comment when
+     * {@code trailingCommentContinuation} is set (#53).
+     */
+    @SuppressWarnings("for-rollout:NullAway")
+    public JavaInput(String text, boolean trailingCommentContinuation) throws FormatterException {
         this.text = checkNotNull(text);
+        this.trailingCommentContinuation = trailingCommentContinuation;
         setLines(ImmutableList.copyOf(Newlines.lineIterator(text)));
         ImmutableList<Tok> toks = buildToks(text);
         positionToColumnMap = makePositionToColumnMap(toks);
@@ -336,10 +350,96 @@ public final class JavaInput extends Input {
         return lineSeparator.get();
     }
 
+    /** Tailorbird: whether wrapped trailing {@code //} comments are read back as one comment. */
+    boolean trailingCommentContinuation() {
+        return trailingCommentContinuation;
+    }
+
+    /**
+     * Tailorbird: joins a {@code //} comment that follows code on its line with the {@code //} comments on the lines
+     * right below it that start at exactly its column, into one comment tok spanning those lines (#53).
+     *
+     * <p>That is how the formatter wraps a trailing comment that doesn't fit: the rest goes on the next lines, aligned
+     * under the comment. Read back as separate comments, the continuation lines would be comments before the next
+     * token, and move to its indentation on the next run. As one tok, they stay where they are, and
+     * {@code doc.Comment} measures the comment as if it were still on one line, so the code before it is laid out as
+     * on the first run. A blank line, or a comment at another column, ends the comment.
+     */
+    static ImmutableList<Tok> mergeTrailingCommentContinuations(List<Tok> toks) {
+        ImmutableList.Builder<Tok> result = ImmutableList.builder();
+        int k = 0;
+        int i = 0;
+        while (i < toks.size()) {
+            Tok tok = toks.get(i);
+            int end = i;
+            if (tok.isSlashSlashComment() && followsCodeOnItsLine(toks, i)) {
+                // newline, optional spaces, then a // comment at the same column
+                for (int j = end + 1; j < toks.size() && toks.get(j).isNewline(); ) {
+                    int next = j + 1;
+                    if (next < toks.size() && isSpaces(toks.get(next))) {
+                        next++;
+                    }
+                    if (next < toks.size()
+                            && toks.get(next).isSlashSlashComment()
+                            && toks.get(next).getColumn() == tok.getColumn()) {
+                        end = next;
+                        j = next + 1;
+                    } else {
+                        break;
+                    }
+                }
+            }
+            if (end > i) {
+                StringBuilder merged = new StringBuilder();
+                for (int j = i; j <= end; j++) {
+                    merged.append(toks.get(j).getOriginalText());
+                }
+                String text = merged.toString();
+                result.add(new Tok(k++, text, text, tok.getPosition(), tok.getColumn(), false, tok.kind()));
+            } else if (tok.getIndex() >= 0) {
+                result.add(new Tok(
+                        k++,
+                        tok.getOriginalText(),
+                        tok.getText(),
+                        tok.getPosition(),
+                        tok.getColumn(),
+                        tok.isToken(),
+                        tok.kind()));
+            } else {
+                result.add(tok);
+            }
+            i = end + 1;
+        }
+        return result.build();
+    }
+
+    /** Whether the tok at {@code i} has something other than whitespace before it on its line. */
+    private static boolean followsCodeOnItsLine(List<Tok> toks, int i) {
+        for (int j = i - 1; j >= 0; j--) {
+            Tok before = toks.get(j);
+            if (before.isNewline()) {
+                return false;
+            }
+            if (!isSpaces(before)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSpaces(Tok tok) {
+        return tok.getIndex() < 0
+                && !tok.isNewline()
+                && CharMatcher.whitespace().matchesAllOf(tok.getOriginalText());
+    }
+
     /** Lex the input and build the list of toks. */
     @SuppressWarnings("for-rollout:NullAway")
     private ImmutableList<Tok> buildToks(String text) throws FormatterException {
         ImmutableList<Tok> toks = buildToks(text, ImmutableSet.of());
+        if (trailingCommentContinuation) {
+            toks = mergeTrailingCommentContinuations(toks);
+        }
         kN = getLast(toks).getIndex();
         computeRanges(toks);
         return toks;

@@ -241,6 +241,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>不带花括号的 <code>if</code>、<code>for</code> 或 <code>while</code> 语句体总是另起一行。为 false 时，<code>if (x) return;</code> 可以保持在同一行。<a href="#blocks">示例</a>。</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>方法链只有在最后一个 <code>.</code> 位于此列之前时才保持在一行。</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>需要换行的字符串拼接保留你在 <code>+</code> 处的换行，因此第二次运行得到相同的布局。</td></tr>
+    <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>紧跟在行尾 <code>//</code> 注释下一行、且位于同一列的 <code>//</code> 注释视为它的延续，因此换行后的行尾注释在下一次运行时保持原位。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>在类声明头之后和类的右花括号之前各保留一个空行。</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>像方法一样，在每个字段前后添加空行。为 false 时，字段之间不留空行，即使字段带有 JavaDoc 也是如此。</td></tr>
@@ -276,6 +277,7 @@ bodyWithoutBracesOnOwnLine: true
 wrapping:
   methodChainColumnLimit: 80
   keepStringConcatLineBreaks: true
+  trailingCommentContinuation: true
 blankLines:
   keepTyped: false
   aroundClassBody: true
@@ -732,6 +734,35 @@ class Orders {
   void test() {
     final String json = a2q("{'nonViewField':'nonViewFieldValue',"
         + "'view1Field':'view1FieldValue'," + "'view2Field':'view2FieldValue'}");
+  }
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-trailingcommentcontinuation">
+<h4><code>wrapping.trailingCommentContinuation</code></h4>
+<p>当行尾的 <code>//</code> 注释放不下时，格式化器会把它换到下面几行，并与注释对齐。上游在下一次运行时会把这些行当作独立的注释读入，并把它们移到代码的缩进位置，注释前面的代码也可能采用不同的布局。设为 <code>true</code> 时，紧跟在行尾 <code>//</code> 注释下一行、且恰好从同一列开始的 <code>//</code> 注释视为它的延续：它保持在该列，注释前面的代码按注释仍在一行时的情况布局。空行或不同的列会结束该注释。设为 <code>false</code> 时与上游行为一致。示例使用 <code>preset: google</code>，因为在该预设下差异最明显。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    void find() {
+        String json = a2q("{"
+            + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends when parent is found)
+            + "}");
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;trailingCommentContinuation: true<br># 第一次和第二次运行</div><pre><code>class Example {
+  void find() {
+    String json = a2q("{"
+        + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends
+                                                // when parent is found)
+        + "}");
+  }
+}</code></pre></div>
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;trailingCommentContinuation: false<br># 第二次运行</div><pre><code>class Example {
+  void find() {
+    String json = a2q("{"
+        + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends
+        // when parent is found)
+        + "}");
   }
 }</code></pre></div>
 </div></div>

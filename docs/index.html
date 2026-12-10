@@ -241,6 +241,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
+    <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>A <code>//</code> comment right below a trailing <code>//</code> comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines. <a href="#blank-lines">Example</a>.</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>One blank line after a class header and before the class's closing brace.</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>A blank line around each field, like around methods. When false, fields are listed without blank lines, also when they have JavaDoc.</td></tr>
@@ -276,6 +277,7 @@ bodyWithoutBracesOnOwnLine: true
 wrapping:
   methodChainColumnLimit: 80
   keepStringConcatLineBreaks: true
+  trailingCommentContinuation: true
 blankLines:
   keepTyped: false
   aroundClassBody: true
@@ -732,6 +734,35 @@ class Orders {
   void test() {
     final String json = a2q("{'nonViewField':'nonViewFieldValue',"
         + "'view1Field':'view1FieldValue'," + "'view2Field':'view2FieldValue'}");
+  }
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-trailingcommentcontinuation">
+<h4><code>wrapping.trailingCommentContinuation</code></h4>
+<p>When a trailing <code>//</code> comment doesn&#39;t fit, the formatter wraps it onto the next lines, aligned under the comment. Upstream reads those lines back as separate comments on the next run and moves them to the code&#39;s indentation, and the code before the comment can be laid out differently too. With <code>true</code>, a <code>//</code> comment on the line right below a trailing <code>//</code> comment, starting at exactly its column, continues it: it stays at that column, and the code before it is laid out as if the comment were still on one line. A blank line or another column ends the comment. With <code>false</code> you get upstream&#39;s behaviour. The example uses <code>preset: google</code>, where the difference shows.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void find() {
+        String json = a2q("{"
+            + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends when parent is found)
+            + "}");
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;trailingCommentContinuation: true<br># first and second run</div><pre><code>class Example {
+  void find() {
+    String json = a2q("{"
+        + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends
+                                                // when parent is found)
+        + "}");
+  }
+}</code></pre></div>
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;trailingCommentContinuation: false<br># second run</div><pre><code>class Example {
+  void find() {
+    String json = a2q("{"
+        + "'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends
+        // when parent is found)
+        + "}");
   }
 }</code></pre></div>
 </div></div>
