@@ -240,6 +240,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>包含多个资源的 try 语句中，每个资源各占一行，<code>(</code> 和 <code>)</code> 也各自单独占一行。</td></tr>
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>不带花括号的 <code>if</code>、<code>for</code> 或 <code>while</code> 语句体总是另起一行。为 false 时，<code>if (x) return;</code> 可以保持在同一行。<a href="#blocks">示例</a>。</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>方法链只有在最后一个 <code>.</code> 位于此列之前时才保持在一行。</td></tr>
+    <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>需要换行的字符串拼接保留你在 <code>+</code> 处的换行，因此第二次运行得到相同的布局。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>在类声明头之后和类的右花括号之前各保留一个空行。</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>像方法一样，在每个字段前后添加空行。为 false 时，字段之间不留空行，即使字段带有 JavaDoc 也是如此。</td></tr>
@@ -274,6 +275,7 @@ tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 wrapping:
   methodChainColumnLimit: 80
+  keepStringConcatLineBreaks: true
 blankLines:
   keepTyped: false
   aroundClassBody: true
@@ -705,6 +707,32 @@ class Orders {
         return Order.builder().account(clientAccount).instrument(instrument).quantity(quantity).build();
     }
 
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-keepstringconcatlinebreaks">
+<h4><code>wrapping.keepStringConcatLineBreaks</code></h4>
+<p>需要换行的字符串拼接会保留你在 <code>+</code> 运算符处输入的换行，其余操作数则填充到各行。上游只在拼接跨越两行以上时才保留这些换行；因此当格式化器把三行的拼接排成两行后，下一次运行会再次采用不同的布局。设为 <code>true</code> 时，<code>+</code> 处的任何换行都会保留，格式化器的输出在下一次运行时保持不变。设为 <code>false</code> 时与上游行为一致。示例使用 <code>preset: google</code>，因为在该预设下差异最明显；Tailorbird 自身的风格在其他代码上也会受到同样的影响。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    void test() {
+        final String json = a2q("{'nonViewField':'nonViewFieldValue'," +
+            "'view1Field':'view1FieldValue'," +
+            "'view2Field':'view2FieldValue'}");
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: true<br># 第一次和第二次运行</div><pre><code>class Example {
+  void test() {
+    final String json =
+        a2q("{'nonViewField':'nonViewFieldValue'," + "'view1Field':'view1FieldValue',"
+            + "'view2Field':'view2FieldValue'}");
+  }
+}</code></pre></div>
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: false<br># 第二次运行</div><pre><code>class Example {
+  void test() {
+    final String json = a2q("{'nonViewField':'nonViewFieldValue',"
+        + "'view1Field':'view1FieldValue'," + "'view2Field':'view2FieldValue'}");
+  }
 }</code></pre></div>
 </div></div>
 <div class="rule" id="rule-blanklines-keeptyped">

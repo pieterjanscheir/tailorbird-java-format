@@ -41,6 +41,7 @@ public final class TailorbirdRules {
 
     private final int lineLength;
     private final int methodChainColumnLimit;
+    private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
     private final boolean indentWithTabs;
@@ -72,6 +73,7 @@ public final class TailorbirdRules {
     private TailorbirdRules(Builder b) {
         this.lineLength = b.lineLength;
         this.methodChainColumnLimit = b.methodChainColumnLimit;
+        this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
         this.indentWithTabs = b.indentWithTabs;
@@ -127,6 +129,7 @@ public final class TailorbirdRules {
     /** The upstream palantir-java-format style: every rule set to what upstream does. */
     private static Builder palantir(Builder builder) {
         return builder.lineLength(120)
+                .keepStringConcatLineBreaks(false)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -188,6 +191,16 @@ public final class TailorbirdRules {
      */
     public int methodChainColumnLimit() {
         return methodChainColumnLimit;
+    }
+
+    /**
+     * Whether a string concatenation keeps the input's line breaks at its {@code +} whenever it has one. Upstream keeps
+     * them only when the concatenation spans more than two lines, so a three-line concatenation that the formatter
+     * puts on two lines is laid out again differently on the next run (#54). {@code true} by default, {@code false} in
+     * the {@code palantir} and {@code google} presets.
+     */
+    public boolean keepStringConcatLineBreaks() {
+        return keepStringConcatLineBreaks;
     }
 
     /** Spaces per block indent. */
@@ -348,6 +361,7 @@ public final class TailorbirdRules {
         TailorbirdRules o = (TailorbirdRules) other;
         return lineLength == o.lineLength
                 && methodChainColumnLimit == o.methodChainColumnLimit
+                && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
                 && indentWithTabs == o.indentWithTabs
@@ -382,6 +396,7 @@ public final class TailorbirdRules {
         return Objects.hash(
                 lineLength,
                 methodChainColumnLimit,
+                keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
                 indentWithTabs,
@@ -421,6 +436,7 @@ public final class TailorbirdRules {
     public static final class Builder {
         private int lineLength = 120;
         private int methodChainColumnLimit = 80;
+        private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
         private boolean indentWithTabs = false;
@@ -615,6 +631,11 @@ public final class TailorbirdRules {
 
         public Builder parameterAnnotations(AnnotationPlacement value) {
             this.parameterAnnotations = Objects.requireNonNull(value, "parameterAnnotations");
+            return this;
+        }
+
+        public Builder keepStringConcatLineBreaks(boolean value) {
+            this.keepStringConcatLineBreaks = value;
             return this;
         }
 

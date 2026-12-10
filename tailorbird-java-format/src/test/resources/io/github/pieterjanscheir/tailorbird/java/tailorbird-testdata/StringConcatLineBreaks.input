@@ -1,0 +1,22 @@
+class StringConcatLineBreaks {
+    void threeLines() {
+        final String json = a2q("{'nonViewField':'nonViewFieldValue'," +
+            "'view1Field':'view1FieldValue'," +
+            "'view2Field':'view2FieldValue'}");
+    }
+
+    void twoLines() {
+        final String json = a2q("{'nonViewField':'nonViewFieldValue'," + "'view1Field':'view1FieldValue',"
+                + "'view2Field':'view2FieldValue'}");
+    }
+
+    void breakBeforeOperators() {
+        String message = "first part of a message that is long enough "
+                + "second part of the message "
+                + "third part";
+    }
+
+    void oneLine() {
+        String message = "a" + "b" + "c";
+    }
+}
