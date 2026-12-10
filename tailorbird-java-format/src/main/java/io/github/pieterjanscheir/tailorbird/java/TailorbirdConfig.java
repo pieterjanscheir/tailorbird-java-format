@@ -58,6 +58,7 @@ import javax.annotation.Nullable;
  * bodyWithoutBracesOnOwnLine: true
  * wrapping:
  *   methodChainColumnLimit: 80
+ *   keepStringConcatLineBreaks: true
  * blankLines:
  *   keepTyped: false
  *   aroundClassBody: true
@@ -103,6 +104,7 @@ public final class TailorbirdConfig {
             ImmutableMap.<String, BiConsumer<TailorbirdRules.Builder, Value>>builder()
                     .put("lineLength", (b, v) -> b.lineLength(v.integer()))
                     .put("wrapping.methodChainColumnLimit", (b, v) -> b.methodChainColumnLimit(v.integer()))
+                    .put("wrapping.keepStringConcatLineBreaks", (b, v) -> b.keepStringConcatLineBreaks(v.bool()))
                     .put("indent", (b, v) -> b.indent(v.integer()))
                     .put("continuationIndent", (b, v) -> b.continuationIndent(v.integer()))
                     .put("indentWithTabs", (b, v) -> b.indentWithTabs(v.bool()))

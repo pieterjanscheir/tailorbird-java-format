@@ -1292,7 +1292,11 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         List<String> operators = new ArrayList<>();
         walkInfix(precedence(node), node, operands, operators);
         boolean isStringConcat = isStringConcat(node);
-        boolean shouldPreserveNewlines = isStringConcat && lineSpan(node) > 2;
+        // Tailorbird: with keepStringConcatLineBreaks, any line break at a + is kept, not only in a concatenation
+        // spanning more than two lines, so the formatter's own two-line output keeps its layout on the next run (#54).
+        // A break inside an operand doesn't count: shouldEnforceNewline below only looks at the operators.
+        boolean shouldPreserveNewlines =
+                isStringConcat && lineSpan(node) > (rule(TailorbirdRules::keepStringConcatLineBreaks) ? 1 : 2);
         FillMode fillMode = hasOnlyShortItems(operands) || isStringConcat ? INDEPENDENT : UNIFIED;
 
         builder.open(

@@ -240,6 +240,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>A try with several resources puts each one on its own line, with <code>(</code> and <code>)</code> on their own lines.</td></tr>
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
+    <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines. <a href="#blank-lines">Example</a>.</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>One blank line after a class header and before the class's closing brace.</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>A blank line around each field, like around methods. When false, fields are listed without blank lines, also when they have JavaDoc.</td></tr>
@@ -274,6 +275,7 @@ tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 wrapping:
   methodChainColumnLimit: 80
+  keepStringConcatLineBreaks: true
 blankLines:
   keepTyped: false
   aroundClassBody: true
@@ -705,6 +707,32 @@ class Orders {
         return Order.builder().account(clientAccount).instrument(instrument).quantity(quantity).build();
     }
 
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-keepstringconcatlinebreaks">
+<h4><code>wrapping.keepStringConcatLineBreaks</code></h4>
+<p>A string concatenation that has to wrap keeps the line breaks you typed at its <code>+</code> operators, and the other operands are filled onto lines. Upstream keeps them only when the concatenation spans more than two lines, so when the formatter puts a three-line concatenation on two lines, the next run lays it out again differently. With <code>true</code>, any line break at a <code>+</code> is kept, and the formatter&#39;s output stays the same on the next run. With <code>false</code> you get upstream&#39;s behaviour. The example uses <code>preset: google</code>, where the difference shows; Tailorbird&#39;s own style is affected the same way on other code.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void test() {
+        final String json = a2q("{'nonViewField':'nonViewFieldValue'," +
+            "'view1Field':'view1FieldValue'," +
+            "'view2Field':'view2FieldValue'}");
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: true<br># first and second run</div><pre><code>class Example {
+  void test() {
+    final String json =
+        a2q("{'nonViewField':'nonViewFieldValue'," + "'view1Field':'view1FieldValue',"
+            + "'view2Field':'view2FieldValue'}");
+  }
+}</code></pre></div>
+<div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: false<br># second run</div><pre><code>class Example {
+  void test() {
+    final String json = a2q("{'nonViewField':'nonViewFieldValue',"
+        + "'view1Field':'view1FieldValue'," + "'view2Field':'view2FieldValue'}");
+  }
 }</code></pre></div>
 </div></div>
 <div class="rule" id="rule-blanklines-keeptyped">
