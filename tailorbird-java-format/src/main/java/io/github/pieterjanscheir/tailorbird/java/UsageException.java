@@ -25,12 +25,12 @@ final class UsageException extends Exception {
     private static final Joiner NEWLINE_JOINER = Joiner.on(System.lineSeparator());
 
     private static final String[] DOCS_LINK = {
-        "https://github.com/palantir/palantir-java-format",
+        "https://github.com/pieterjanscheir/tailorbird-java-format",
     };
 
     private static final String[] USAGE = {
         "",
-        "Usage: palantir-java-format [options] file(s)",
+        "Usage: tailorbird [options] file(s)",
         "",
         "Options:",
         "  -i, -r, -replace, --replace",
