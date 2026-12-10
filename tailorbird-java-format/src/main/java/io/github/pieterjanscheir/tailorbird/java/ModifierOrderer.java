@@ -164,6 +164,6 @@ final class ModifierOrderer {
             Range<Integer> range = entry.getKey();
             sb.replace(range.lowerEndpoint(), range.upperEndpoint(), entry.getValue());
         }
-        return new JavaInput(sb.toString());
+        return new JavaInput(sb.toString(), javaInput.trailingCommentContinuation());
     }
 }

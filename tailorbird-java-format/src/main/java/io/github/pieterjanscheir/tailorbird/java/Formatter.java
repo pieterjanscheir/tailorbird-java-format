@@ -433,7 +433,7 @@ public final class Formatter {
     /** Tailorbird: {@link #getFormatReplacements} for input indented with spaces, giving spaces. */
     ImmutableList<Replacement> getFormatReplacementsWithSpaces(String input, Collection<Range<Integer>> characterRanges)
             throws FormatterException {
-        JavaInput javaInput = new JavaInput(input);
+        JavaInput javaInput = new JavaInput(input, rules != null && rules.trailingCommentContinuation());
 
         // TODO(cushon): this is only safe because the modifier ordering doesn't affect whitespace,
         // and doesn't change the replacements that are output. This is not true in general for

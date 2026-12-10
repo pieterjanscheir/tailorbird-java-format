@@ -16,6 +16,7 @@
 
 package io.github.pieterjanscheir.tailorbird.doc;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Range;
@@ -25,6 +26,7 @@ import io.github.pieterjanscheir.tailorbird.Input;
 import io.github.pieterjanscheir.tailorbird.Newlines;
 import io.github.pieterjanscheir.tailorbird.Op;
 import io.github.pieterjanscheir.tailorbird.Output;
+import java.util.Iterator;
 
 /** A leaf node in a {@link Doc} for a non-token. */
 @Immutable
@@ -53,6 +55,9 @@ public final class Comment extends Doc implements Op {
     @Override
     protected float computeWidth() {
         int idx = Newlines.firstBreak(tok.getOriginalText());
+        if (tok.isSlashSlashComment() && idx > 0) {
+            return unwrapped(tok.getOriginalText()).length();
+        }
         // only count the first line of multi-line block comments
         if (tok.isComment()) {
             if (idx > 0) {
@@ -67,8 +72,35 @@ public final class Comment extends Doc implements Op {
         return idx != -1 ? Float.POSITIVE_INFINITY : (float) tok.length();
     }
 
+    /**
+     * Tailorbird: a {@code //} comment spanning several lines, which only a wrapped trailing comment read back as one
+     * tok is (see {@code JavaInput.mergeTrailingCommentContinuations}), as one line: its lines joined with a space, as
+     * the comment was before it was wrapped (#53). Its width is what the code before it is laid out with, as on the run
+     * that wrapped it, and when it fits on the line it is written like this, since its original line breaks and
+     * indentation no longer line up with the code.
+     */
+    private static String unwrapped(String text) {
+        Iterator<String> lines = Newlines.lineIterator(text);
+        StringBuilder result = new StringBuilder(CharMatcher.whitespace().trimTrailingFrom(lines.next()));
+        while (lines.hasNext()) {
+            String line = CharMatcher.whitespace().trimFrom(lines.next());
+            int start = 0;
+            while (start < line.length() && line.charAt(start) == '/') {
+                start++;
+            }
+            String rest = CharMatcher.whitespace().trimLeadingFrom(line.substring(start));
+            if (!rest.isEmpty()) {
+                result.append(' ').append(rest);
+            }
+        }
+        return result.toString();
+    }
+
     @Override
     protected String computeFlat() {
+        if (tok.isSlashSlashComment() && Newlines.firstBreak(tok.getOriginalText()) > 0) {
+            return unwrapped(tok.getOriginalText());
+        }
         // TODO(cushon): commentsHelper.rewrite doesn't get called for spans that fit in a single
         // line. That's fine for multi-line comment reflowing, but problematic for adding missing
         // spaces in line comments.

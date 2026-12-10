@@ -114,6 +114,9 @@ public final class JavaCommentsHelper implements CommentsHelper {
 
     // Wraps and re-indents line comments.
     private String indentLineComments(List<String> lines, int column0) {
+        // Tailorbird: a // comment spanning several lines (a wrapped trailing comment read back as one, #53) has its
+        // continuation lines' indentation in it; wrap the lines without it. A one-line // comment has none.
+        lines = lines.stream().map(String::trim).collect(java.util.stream.Collectors.toList());
         lines = wrapLineComments(lines, column0);
         StringBuilder builder = new StringBuilder();
         builder.append(lines.get(0).trim());

@@ -1,0 +1,36 @@
+class TrailingCommentContinuation {
+
+    void find() {
+        String json = a2q(
+            "{"
+                + "            'target': 'ignoredAsParentIsTarget'" // Expect not to be found (as sub-tree search ends
+                                                                    // when parent is found)
+                + "}"
+        );
+    }
+
+    @JsonCreator(
+        mode = JsonCreator.Mode.PROPERTIES
+    ) // This is need to populate _propertyBasedCreator on BeanDeserializerBase as well
+    Foo(@JsonProperty("a") int a) {}
+
+    void call() {
+        doSomething(
+            firstArgument,
+            secondArgument,
+            thirdArgument
+        ); // a trailing comment that is far too long to fit on this line
+    }
+
+    void alreadyWrapped() {
+        int total = compute(
+            first, second
+        ); // a comment that the formatter wrapped on an earlier run, so it
+           // continues on the next line at the same column
+        int other = 1; // a comment
+        // on its own line, at another column: not a continuation
+        int last = 2; // a comment
+        // after a blank line: not a continuation
+    }
+
+}
