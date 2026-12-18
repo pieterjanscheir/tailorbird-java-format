@@ -47,6 +47,7 @@ public final class TailorbirdRules {
     private final int continuationIndent;
     private final boolean indentWithTabs;
     private final boolean spaceAfterControlKeyword;
+    private final boolean spaceAfterCast;
     private final boolean arrayInitializerBraceSpaces;
     private final boolean closingParenOnOwnLine;
     private final boolean tryResourcesOnOwnLines;
@@ -83,6 +84,7 @@ public final class TailorbirdRules {
         this.continuationIndent = b.continuationIndent;
         this.indentWithTabs = b.indentWithTabs;
         this.spaceAfterControlKeyword = b.spaceAfterControlKeyword;
+        this.spaceAfterCast = b.spaceAfterCast;
         this.arrayInitializerBraceSpaces = b.arrayInitializerBraceSpaces;
         this.closingParenOnOwnLine = b.closingParenOnOwnLine;
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
@@ -143,6 +145,7 @@ public final class TailorbirdRules {
                 .continuationIndent(8)
                 .indentWithTabs(false)
                 .spaceAfterControlKeyword(true)
+                .spaceAfterCast(true)
                 .arrayInitializerBraceSpaces(false)
                 .closingParenOnOwnLine(false)
                 .tryResourcesOnOwnLines(false)
@@ -247,6 +250,11 @@ public final class TailorbirdRules {
     /** {@code if (x)} when true, {@code if(x)} when false. Also for, while, switch, try, catch and synchronized. */
     public boolean spaceAfterControlKeyword() {
         return spaceAfterControlKeyword;
+    }
+
+    /** A space between a cast's closing parenthesis and the expression: {@code (int) x}. */
+    public boolean spaceAfterCast() {
+        return spaceAfterCast;
     }
 
     /** {@code { 1, 2 }} when true, {@code {1, 2}} when false. */
@@ -411,6 +419,7 @@ public final class TailorbirdRules {
                 && continuationIndent == o.continuationIndent
                 && indentWithTabs == o.indentWithTabs
                 && spaceAfterControlKeyword == o.spaceAfterControlKeyword
+                && spaceAfterCast == o.spaceAfterCast
                 && arrayInitializerBraceSpaces == o.arrayInitializerBraceSpaces
                 && closingParenOnOwnLine == o.closingParenOnOwnLine
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
@@ -450,6 +459,7 @@ public final class TailorbirdRules {
                 continuationIndent,
                 indentWithTabs,
                 spaceAfterControlKeyword,
+                spaceAfterCast,
                 arrayInitializerBraceSpaces,
                 closingParenOnOwnLine,
                 tryResourcesOnOwnLines,
@@ -494,6 +504,7 @@ public final class TailorbirdRules {
         private int continuationIndent = 4;
         private boolean indentWithTabs = false;
         private boolean spaceAfterControlKeyword = false;
+        private boolean spaceAfterCast = true;
         private boolean arrayInitializerBraceSpaces = true;
         private boolean closingParenOnOwnLine = true;
         private boolean tryResourcesOnOwnLines = true;
@@ -576,6 +587,11 @@ public final class TailorbirdRules {
 
         public Builder spaceAfterControlKeyword(boolean value) {
             this.spaceAfterControlKeyword = value;
+            return this;
+        }
+
+        public Builder spaceAfterCast(boolean value) {
+            this.spaceAfterCast = value;
             return this;
         }
 
