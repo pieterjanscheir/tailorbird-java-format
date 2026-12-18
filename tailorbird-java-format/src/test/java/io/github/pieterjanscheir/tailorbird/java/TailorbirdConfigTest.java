@@ -59,6 +59,8 @@ class TailorbirdConfigTest {
               keepStringConcatLineBreaks: false
               trailingCommentContinuation: false
               caseGuardOnCaseLine: false
+              extendsImplementsOnOwnLines: true
+              throwsOnOwnLine: true
             blankLines:
               keepTyped: true
               maxKept: 2
@@ -102,6 +104,8 @@ class TailorbirdConfigTest {
                         .keepStringConcatLineBreaks(false)
                         .trailingCommentContinuation(false)
                         .caseGuardOnCaseLine(false)
+                        .extendsImplementsOnOwnLines(true)
+                        .throwsOnOwnLine(true)
                         .keepTypedBlankLines(true)
                         .maxKeptBlankLines(2)
                         .blankLinesAroundClassBody(false)
@@ -120,7 +124,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(38);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(40);
     }
 
     @Test
