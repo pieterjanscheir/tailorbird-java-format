@@ -69,20 +69,34 @@ public final class JavaOutput extends Output {
      * where the formatter keeps blank lines anyway (for example between import groups), instead of always.
      */
     public JavaOutput(JavaInput javaInput, InputMetadata inputMetadata, boolean dropTypedBlankLinesBeforeComments) {
+        this(javaInput, inputMetadata, dropTypedBlankLinesBeforeComments, 1);
+    }
+
+    /**
+     * Tailorbird: with {@code maxBlankLines} above 1, a place that gets a blank line keeps as many blank lines as were
+     * typed there, up to that number, instead of one.
+     */
+    public JavaOutput(
+            JavaInput javaInput,
+            InputMetadata inputMetadata,
+            boolean dropTypedBlankLinesBeforeComments,
+            int maxBlankLines) {
         this.lineSeparator = javaInput.getLineSeparator();
         this.javaInput = javaInput;
         kN = javaInput.getkN();
         this.inputMetadata = inputMetadata;
         this.dropTypedBlankLinesBeforeComments = dropTypedBlankLinesBeforeComments;
+        this.maxBlankLines = maxBlankLines;
     }
 
     private final boolean dropTypedBlankLinesBeforeComments;
+    private final int maxBlankLines;
 
     // TODO(jdd): Add invariant.
     @Override
     public void append(State state, String text, Range<Integer> range) {
         if (!range.isEmpty()) {
-            boolean sawNewlines = false;
+            int blankLinesSeen = 0;
             // Skip over input line we've passed.
             int iN = javaInput.getLineCount();
             while (iLine < iN
@@ -90,7 +104,7 @@ public final class JavaOutput extends Output {
                             || javaInput.getRanges(iLine).upperEndpoint() <= range.lowerEndpoint())) {
                 if (javaInput.getRanges(iLine).isEmpty()) {
                     // Skipped over a blank line.
-                    sawNewlines = true;
+                    ++blankLinesSeen;
                 }
                 ++iLine;
             }
@@ -98,11 +112,13 @@ public final class JavaOutput extends Output {
              * Output blank line if we've called {@link OpsBuilder#blankLine}{@code (true)} here, or if
              * there's a blank line here and it's a comment.
              */
+            boolean sawNewlines = blankLinesSeen > 0;
             BlankLineWanted wanted = inputMetadata.blankLines().getOrDefault(lastK, BlankLineWanted.NO);
             if ((isComment(text) && !dropTypedBlankLinesBeforeComments)
                     ? sawNewlines
                     : wanted.wanted(state).orElse(sawNewlines)) {
-                ++newlinesPending;
+                // Tailorbird: one blank line, or the typed ones up to maxBlankLines.
+                newlinesPending += Math.max(1, Math.min(blankLinesSeen, maxBlankLines));
             }
         }
         if (Newlines.isNewline(text)) {

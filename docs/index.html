@@ -245,6 +245,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>A <code>//</code> comment right below a trailing <code>//</code> comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines. <a href="#blank-lines">Example</a>.</td></tr>
+    <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>With <code>keepTyped</code>, how many blank lines in a row are kept; more are reduced to this number.</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>One blank line after a class header and before the class's closing brace.</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>A blank line around each field, like around methods. When false, fields are listed without blank lines, also when they have JavaDoc.</td></tr>
     <tr><td><a href="#rule-blanklines-aroundfieldswithjavadoc"><code>blankLines.aroundFieldsWithJavadoc</code></a></td><td><code>false</code></td><td>A blank line around each field that has JavaDoc, as upstream does, even when <code>betweenFields</code> is false.</td></tr>
@@ -284,6 +285,7 @@ wrapping:
   trailingCommentContinuation: true
 blankLines:
   keepTyped: false
+  maxKept: 1
   aroundClassBody: true
   betweenFields: false
   aroundFieldsWithJavadoc: false
@@ -900,6 +902,46 @@ class Orders {
         int a = 1;
 
         int b = 2;
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-blanklines-maxkept">
+<h4><code>blankLines.maxKept</code></h4>
+<p>How many blank lines in a row are kept where you typed blank lines; more are reduced to this number. It only applies with <code>blankLines.keepTyped: true</code>. Blank lines in and right after the import list follow the <code>imports</code> settings instead.</p>
+<table class="rule-facts"><tr><th>Values</th><td>a whole number, at least 1</td></tr><tr><th>Default</th><td><code>1</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>1</code> · <code>google</code>: <code>1</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void run() {
+        first();
+
+
+
+        second();
+
+        third();
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">blankLines:<br>&nbsp;&nbsp;keepTyped: true<br>&nbsp;&nbsp;maxKept: 1</div><pre><code>class Example {
+
+    void run() {
+        first();
+
+        second();
+
+        third();
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">blankLines:<br>&nbsp;&nbsp;keepTyped: true<br>&nbsp;&nbsp;maxKept: 2</div><pre><code>class Example {
+
+    void run() {
+        first();
+
+
+        second();
+
+        third();
     }
 
 }</code></pre></div>

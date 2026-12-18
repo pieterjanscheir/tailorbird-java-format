@@ -1,0 +1,32 @@
+package example;
+
+import java.util.List;
+
+class Orders {
+
+    private int count;
+    private int total;
+    private String name;
+    /** The orders. */
+    private List<String> orders;
+
+    // a comment after four blank lines
+    void first() {
+        int a = 1;
+        int b = 2;
+        int c = 3;
+        int d = 4;
+        // a comment after four blank lines
+        int e = 5;
+    }
+
+    void second() {}
+
+    void third() {}
+
+    enum Side {
+        BUY,
+        SELL
+    }
+
+}

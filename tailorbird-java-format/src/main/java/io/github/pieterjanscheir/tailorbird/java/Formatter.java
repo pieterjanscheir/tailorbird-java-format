@@ -218,7 +218,10 @@ public final class Formatter {
 
         // Tailorbird: blank lines typed before comments are only kept when the rules keep typed blank lines.
         boolean keepBlankLinesBeforeComments = rules == null || rules.keepTypedBlankLines();
-        JavaOutput javaOutput = new JavaOutput(javaInput, opsOutput.inputMetadata(), !keepBlankLinesBeforeComments);
+        // Tailorbird: without keepTyped a blank line only comes from the rules, so there is never more than one.
+        int maxBlankLines = rules != null && rules.keepTypedBlankLines() ? rules.maxKeptBlankLines() : 1;
+        JavaOutput javaOutput =
+                new JavaOutput(javaInput, opsOutput.inputMetadata(), !keepBlankLinesBeforeComments, maxBlankLines);
         doc.write(finalState, javaOutput);
         javaOutput.flush();
 
