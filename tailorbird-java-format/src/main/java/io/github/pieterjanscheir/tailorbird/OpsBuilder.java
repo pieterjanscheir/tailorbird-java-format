@@ -319,6 +319,13 @@ public final class OpsBuilder {
         return input.getTokens().get(tokenI - 1).getToksAfter().stream().anyMatch(Tok::isNewline);
     }
 
+    /** Tailorbird: whether the next token to be emitted is followed by a newline. */
+    public boolean nextTokenFollowedByNewline() {
+        ImmutableList<? extends Input.Token> tokens = input.getTokens();
+        return tokenI < tokens.size()
+                && tokens.get(tokenI).getToksAfter().stream().anyMatch(Tok::isNewline);
+    }
+
     /** Tailorbird: whether a comment sits between the last token emitted and the next one. */
     public boolean commentBeforeNextToken() {
         ImmutableList<? extends Input.Token> tokens = input.getTokens();

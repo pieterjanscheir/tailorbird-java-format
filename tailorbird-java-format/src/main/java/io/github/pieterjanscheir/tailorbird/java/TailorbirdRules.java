@@ -272,10 +272,11 @@ public final class TailorbirdRules {
     }
 
     /**
-     * Whether a string concatenation keeps the input's line breaks at its {@code +} whenever it has one. Upstream keeps
-     * them only when the concatenation spans more than two lines, so a three-line concatenation that the formatter
-     * puts on two lines is laid out again differently on the next run (#54). {@code true} by default, {@code false} in
-     * the {@code palantir} and {@code google} presets.
+     * Whether a string concatenation keeps the input's line breaks at its {@code +} whenever it has one, a break
+     * right before or right after a {@code +} being kept at that {@code +}. Upstream keeps them only when the
+     * concatenation spans more than two lines, and takes a break after a {@code +} for one at the next {@code +}, so
+     * a three-line concatenation that the formatter puts on two lines is laid out again differently on the next run
+     * (#54). {@code true} by default, {@code false} in the {@code palantir} and {@code google} presets.
      */
     public boolean keepStringConcatLineBreaks() {
         return keepStringConcatLineBreaks;
