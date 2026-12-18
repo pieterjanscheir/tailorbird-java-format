@@ -257,6 +257,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-indentswitchcases"><code>indentSwitchCases</code></a></td><td><code>true</code></td><td>The <code>case</code> labels of a switch are indented from the <code>switch</code>. When false, they line up with it.</td></tr>
     <tr><td><a href="#rule-enumconstantsonownlines"><code>enumConstantsOnOwnLines</code></a></td><td><code>true</code></td><td>Each enum constant on its own line. When false, constants share a line while they fit.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
+    <tr><td><a href="#rule-wrapping-methodchainignorestypedspacing"><code>wrapping.methodChainIgnoresTypedSpacing</code></a></td><td><code>true</code></td><td>A method chain breaks at the same places however it was typed: the spaces and line breaks typed inside it don&#39;t count, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>A <code>//</code> comment right below a trailing <code>//</code> comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.</td></tr>
     <tr><td><a href="#rule-wrapping-caseguardoncaseline"><code>wrapping.caseGuardOnCaseLine</code></a></td><td><code>true</code></td><td>A case&#39;s <code>when</code> guard stays on the case&#39;s line while it fits.</td></tr>
@@ -309,6 +310,7 @@ indentSwitchCases: true
 enumConstantsOnOwnLines: true
 wrapping:
   methodChainColumnLimit: 80
+  methodChainIgnoresTypedSpacing: true
   keepStringConcatLineBreaks: true
   trailingCommentContinuation: true
   caseGuardOnCaseLine: true
@@ -1067,6 +1069,40 @@ class Orders {
     Order create() {
         return Order.builder().account(clientAccount).instrument(instrument).quantity(quantity).build();
     }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-methodchainignorestypedspacing">
+<h4><code>wrapping.methodChainIgnoresTypedSpacing</code></h4>
+<p>The formatter keeps the start of a method chain on one line while it is short (up to twice the <code>indent</code>). Upstream measures that start as it was typed, with the line breaks and indentation between the calls, so <code>db</code>, a line break and <code>.find(id)</code> counts as long while <code>db.find(id)</code> counts as short. A chain typed with each call on its own line then breaks at other places than the same chain typed on one line, and running the formatter again changes its own output. When true, typed spaces and line breaks are left out of the measurement, so both give the same layout. The example uses <code>indent: 8</code>, where this shows with everyday names; with the default indent it takes a start as short as <code>x.f()</code>. With false, the layout shown is what the first run gives; a second run gives the layout shown for true.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    Order load(long id) {
+        return db
+            .find(id)
+            .orElseThrow(() -&gt; new NotFoundException(&quot;There is no order with id &quot; + id + &quot; for the customer &quot; + customer.name()));
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">indent: 8<br>wrapping:<br>&nbsp;&nbsp;methodChainIgnoresTypedSpacing: true</div><pre><code>class Example {
+
+        Order load(long id) {
+                return db.find(id).orElseThrow(
+                        () -&gt; new NotFoundException(
+                            &quot;There is no order with id &quot; + id + &quot; for the customer &quot; + customer.name())
+                    );
+        }
+
+}</code></pre></div>
+<div><div class="label yaml">indent: 8<br>wrapping:<br>&nbsp;&nbsp;methodChainIgnoresTypedSpacing: false</div><pre><code>class Example {
+
+        Order load(long id) {
+                return db.find(id)
+                    .orElseThrow(
+                        () -&gt; new NotFoundException(
+                            &quot;There is no order with id &quot; + id + &quot; for the customer &quot; + customer.name())
+                    );
+        }
 
 }</code></pre></div>
 </div></div>
@@ -2165,6 +2201,7 @@ class Example {
   <li>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line (<code>bodyWithoutBracesOnOwnLine</code>); one-line blocks are expanded.</li>
   <li>Try with several resources: one resource per line (<code>tryResourcesOnOwnLines</code>).</li>
   <li>A case&#39;s <code>when</code> guard stays on the case&#39;s line while it fits (<code>wrapping.caseGuardOnCaseLine</code>).</li>
+  <li>A method chain breaks at the same places however it was typed, so a second run doesn&#39;t change it (<code>wrapping.methodChainIgnoresTypedSpacing</code>).</li>
   <li>Blank lines inside code are removed (<code>blankLines.keepTyped</code>); class bodies get one blank line after the header and before the closing brace (<code>blankLines.aroundClassBody</code>), one around methods and none between fields (<code>blankLines.betweenFields</code>).</li>
   <li>JavaDoc tag blocks are separated by blank lines and tag names get a single space after them (<code>javadoc</code>); JavaDoc is never wrapped.</li>
 </ul>

@@ -67,6 +67,7 @@ import javax.annotation.Nullable;
  * enumConstantsOnOwnLines: true
  * wrapping:
  *   methodChainColumnLimit: 80
+ *   methodChainIgnoresTypedSpacing: true
  *   keepStringConcatLineBreaks: true
  *   trailingCommentContinuation: true
  *   caseGuardOnCaseLine: true
@@ -121,6 +122,9 @@ public final class TailorbirdConfig {
             ImmutableMap.<String, BiConsumer<TailorbirdRules.Builder, Value>>builder()
                     .put("lineLength", (b, v) -> b.lineLength(v.integer()))
                     .put("wrapping.methodChainColumnLimit", (b, v) -> b.methodChainColumnLimit(v.integer()))
+                    .put(
+                            "wrapping.methodChainIgnoresTypedSpacing",
+                            (b, v) -> b.methodChainIgnoresTypedSpacing(v.bool()))
                     .put("wrapping.keepStringConcatLineBreaks", (b, v) -> b.keepStringConcatLineBreaks(v.bool()))
                     .put("wrapping.trailingCommentContinuation", (b, v) -> b.trailingCommentContinuation(v.bool()))
                     .put("wrapping.caseGuardOnCaseLine", (b, v) -> b.caseGuardOnCaseLine(v.bool()))

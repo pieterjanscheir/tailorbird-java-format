@@ -119,6 +119,11 @@
           "minimum": 1,
           "default": 80
         },
+        "methodChainIgnoresTypedSpacing": {
+          "description": "A method chain breaks at the same places however it was typed: the spaces and line breaks typed inside it don't count, so a second run gives the same layout.",
+          "type": "boolean",
+          "default": true
+        },
         "keepStringConcatLineBreaks": {
           "description": "A string concatenation that wraps keeps your line breaks at its +, so a second run gives the same layout.",
           "type": "boolean",

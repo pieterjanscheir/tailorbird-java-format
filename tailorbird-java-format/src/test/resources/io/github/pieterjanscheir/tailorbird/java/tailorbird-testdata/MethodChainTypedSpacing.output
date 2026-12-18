@@ -1,0 +1,33 @@
+class MethodChainTypedSpacing {
+
+    void typedOnePerLine() {
+        x.f().g()
+            .hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz();
+        db.find(id)
+            .orElseThrow(
+                () ->
+                    new NotFoundException("No order " + id + " for " + customer)
+            );
+    }
+
+    void typedOnOneLine() {
+        x.f().g()
+            .hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz();
+        db.find(id)
+            .orElseThrow(
+                () ->
+                    new NotFoundException("No order " + id + " for " + customer)
+            );
+    }
+
+    void typedWithSpaces() {
+        x.f().g()
+            .hzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz();
+        db.find(id)
+            .orElseThrow(
+                () ->
+                    new NotFoundException("No order " + id + " for " + customer)
+            );
+    }
+
+}

@@ -49,6 +49,7 @@ public final class TailorbirdRules {
     private final boolean ternaryOperatorAtLineEnd;
     private final boolean wrapLineComments;
     private final boolean keepStringConcatLineBreaks;
+    private final boolean methodChainIgnoresTypedSpacing;
     private final int indent;
     private final int continuationIndent;
     private final boolean indentWithTabs;
@@ -98,6 +99,7 @@ public final class TailorbirdRules {
         this.ternaryOperatorAtLineEnd = b.ternaryOperatorAtLineEnd;
         this.wrapLineComments = b.wrapLineComments;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
+        this.methodChainIgnoresTypedSpacing = b.methodChainIgnoresTypedSpacing;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
         this.indentWithTabs = b.indentWithTabs;
@@ -164,6 +166,7 @@ public final class TailorbirdRules {
     private static Builder palantir(Builder builder) {
         return builder.lineLength(120)
                 .keepStringConcatLineBreaks(false)
+                .methodChainIgnoresTypedSpacing(false)
                 .trailingCommentContinuation(false)
                 .caseGuardOnCaseLine(false)
                 .extendsImplementsOnOwnLines(false)
@@ -311,6 +314,16 @@ public final class TailorbirdRules {
      */
     public boolean keepStringConcatLineBreaks() {
         return keepStringConcatLineBreaks;
+    }
+
+    /**
+     * Whether the spaces and line breaks typed inside a method chain are left out when the formatter decides if the
+     * start of the chain is short enough to stay on one line. Upstream counts them, so a chain typed with each call on
+     * its own line can break at other places than the same chain typed on one line, and a second run can change the
+     * first run's output.
+     */
+    public boolean methodChainIgnoresTypedSpacing() {
+        return methodChainIgnoresTypedSpacing;
     }
 
     /** Spaces per block indent. */
@@ -555,6 +568,7 @@ public final class TailorbirdRules {
                 && ternaryOperatorAtLineEnd == o.ternaryOperatorAtLineEnd
                 && wrapLineComments == o.wrapLineComments
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
+                && methodChainIgnoresTypedSpacing == o.methodChainIgnoresTypedSpacing
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
                 && indentWithTabs == o.indentWithTabs
@@ -607,6 +621,7 @@ public final class TailorbirdRules {
                 ternaryOperatorAtLineEnd,
                 wrapLineComments,
                 keepStringConcatLineBreaks,
+                methodChainIgnoresTypedSpacing,
                 indent,
                 continuationIndent,
                 indentWithTabs,
@@ -664,6 +679,7 @@ public final class TailorbirdRules {
         private boolean ternaryOperatorAtLineEnd = false;
         private boolean wrapLineComments = true;
         private boolean keepStringConcatLineBreaks = true;
+        private boolean methodChainIgnoresTypedSpacing = true;
         private int indent = 4;
         private int continuationIndent = 4;
         private boolean indentWithTabs = false;
@@ -923,6 +939,11 @@ public final class TailorbirdRules {
 
         public Builder keepStringConcatLineBreaks(boolean value) {
             this.keepStringConcatLineBreaks = value;
+            return this;
+        }
+
+        public Builder methodChainIgnoresTypedSpacing(boolean value) {
+            this.methodChainIgnoresTypedSpacing = value;
             return this;
         }
 
