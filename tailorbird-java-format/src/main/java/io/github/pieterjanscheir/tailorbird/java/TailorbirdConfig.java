@@ -58,6 +58,7 @@ import javax.annotation.Nullable;
  * tryResourcesOnOwnLines: true
  * bodyWithoutBracesOnOwnLine: true
  * elseCatchFinallyOnOwnLine: false
+ * whileOnOwnLine: false
  * indentSwitchCases: true
  * enumConstantsOnOwnLines: true
  * wrapping:
@@ -124,6 +125,7 @@ public final class TailorbirdConfig {
                     .put("tryResourcesOnOwnLines", (b, v) -> b.tryResourcesOnOwnLines(v.bool()))
                     .put("bodyWithoutBracesOnOwnLine", (b, v) -> b.bodyWithoutBracesOnOwnLine(v.bool()))
                     .put("elseCatchFinallyOnOwnLine", (b, v) -> b.elseCatchFinallyOnOwnLine(v.bool()))
+                    .put("whileOnOwnLine", (b, v) -> b.whileOnOwnLine(v.bool()))
                     .put("indentSwitchCases", (b, v) -> b.indentSwitchCases(v.bool()))
                     .put("enumConstantsOnOwnLines", (b, v) -> b.enumConstantsOnOwnLines(v.bool()))
                     .put("blankLines.keepTyped", (b, v) -> b.keepTypedBlankLines(v.bool()))

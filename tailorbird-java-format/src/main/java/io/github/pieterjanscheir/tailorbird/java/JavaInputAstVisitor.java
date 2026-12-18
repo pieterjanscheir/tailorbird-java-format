@@ -891,10 +891,13 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         token("do");
         visitStatement(
                 node.getStatement(), CollapseEmptyOrNot.YES, AllowLeadingBlankLine.YES, AllowTrailingBlankLine.YES);
-        if (node.getStatement() instanceof BlockTree) {
-            builder.space();
-        } else {
+        if (!(node.getStatement() instanceof BlockTree)) {
             builder.breakOp(" ");
+        } else if (rule(TailorbirdRules::whileOnOwnLine)) {
+            // Tailorbird: the while of a do-while on its own line, under the block's closing brace.
+            builder.forcedBreak();
+        } else {
+            builder.space();
         }
         token("while");
         spaceAfterControlKeyword();
