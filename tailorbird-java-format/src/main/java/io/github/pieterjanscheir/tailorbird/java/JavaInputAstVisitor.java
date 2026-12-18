@@ -1362,6 +1362,27 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         scan(operands.get(0), null);
         int operatorsN = operators.size();
         boolean shouldEnforceNewline = builder.mostRecentTokenFollowedByNewline();
+        if (rule(TailorbirdRules::binaryOperatorAtLineEnd)) {
+            // Tailorbird: break after each operator instead of before it. A kept line break of a string concatenation
+            // is one the input has on either side of the operator, so both input styles give the same lines. An
+            // operator that follows a comment starts its line anyway, and stays with its operand.
+            for (int i = 0; i < operatorsN; i++) {
+                boolean newlineBeforeOperator = builder.mostRecentTokenFollowedByNewline();
+                boolean commentBeforeOperator = builder.commentBeforeNextToken();
+                builder.space();
+                builder.op(operators.get(i));
+                boolean newlineAfterOperator = builder.mostRecentTokenFollowedByNewline();
+                boolean keepNewline = shouldPreserveNewlines && (newlineBeforeOperator || newlineAfterOperator);
+                if (commentBeforeOperator) {
+                    builder.space();
+                } else {
+                    builder.breakOp(keepNewline ? UNIFIED : fillMode, " ", ZERO);
+                }
+                scan(operands.get(i + 1), null);
+            }
+            builder.close();
+            return null;
+        }
         for (int i = 0; i < operatorsN; i++) {
             FillMode nextFillMode = shouldPreserveNewlines && shouldEnforceNewline ? UNIFIED : fillMode;
             builder.breakOp(nextFillMode, " ", ZERO);

@@ -1,0 +1,41 @@
+class BinaryOperatorAtLineEndPalantir {
+    boolean check(String firstValue, String secondValue, int thirdValue) {
+        boolean short1 = firstValue != null && secondValue != null;
+        boolean result = firstValue != null &&
+                !firstValue.isEmpty() &&
+                secondValue != null &&
+                !secondValue.isEmpty() &&
+                thirdValue > 0;
+        if (firstValue.startsWith("a very long prefix that goes on") ||
+                secondValue.startsWith("another long prefix that goes on") ||
+                thirdValue == 42) {
+            go();
+        }
+        int sum = thirdValue +
+                thirdValue * thirdValue -
+                thirdValue / thirdValue +
+                firstValue.length() +
+                secondValue.length() +
+                1234567;
+        String message = "The first part of a message that is long, " + firstValue +
+                ", the second part that is also long, " + secondValue + ".";
+        String kept = "The first part of a message that is long, " + firstValue +
+                ", the second part of the message, which is longer, " + secondValue + ", " + secondValue +
+                ".";
+        String keptAtEnd = "The first part of a message that is long, " + firstValue +
+                ", the second part of the message, which is longer, " + secondValue + ", " + secondValue +
+                ".";
+        String fits = "one" + "two";
+        boolean commentAfter = firstValue != null && // why
+                secondValue != null;
+        boolean commentOwnLine = firstValue != null
+                // why
+                && secondValue != null &&
+                thirdValue > 0;
+        boolean block = firstValue != null /* why */ && secondValue != null;
+        boolean mixed = firstValue != null // why
+                && secondValue != null;
+        return firstValue.equals(secondValue) && check(secondValue, firstValue, thirdValue - 1) ||
+                thirdValue == 0 && firstValue.isEmpty() && secondValue.isEmpty();
+    }
+}

@@ -319,6 +319,14 @@ public final class OpsBuilder {
         return input.getTokens().get(tokenI - 1).getToksAfter().stream().anyMatch(Tok::isNewline);
     }
 
+    /** Tailorbird: whether a comment sits between the last token emitted and the next one. */
+    public boolean commentBeforeNextToken() {
+        ImmutableList<? extends Input.Token> tokens = input.getTokens();
+        Preconditions.checkState(tokenI > 0 && tokenI < tokens.size(), "No token before or after this point");
+        return tokens.get(tokenI - 1).getToksAfter().stream().anyMatch(Tok::isComment)
+                || tokens.get(tokenI).getToksBefore().stream().anyMatch(Tok::isComment);
+    }
+
     /** Return the text of an upcoming {@link Input.Token}, or absent if there is none. */
     public Optional<String> peekToken(int skip) {
         ImmutableList<? extends Input.Token> tokens = input.getTokens();

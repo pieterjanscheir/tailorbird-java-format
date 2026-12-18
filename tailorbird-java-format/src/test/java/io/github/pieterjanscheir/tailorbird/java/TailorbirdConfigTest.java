@@ -62,6 +62,7 @@ class TailorbirdConfigTest {
               caseGuardOnCaseLine: false
               extendsImplementsOnOwnLines: true
               throwsOnOwnLine: true
+              binaryOperatorAtLineEnd: true
             blankLines:
               keepTyped: true
               maxKept: 2
@@ -108,6 +109,7 @@ class TailorbirdConfigTest {
                         .caseGuardOnCaseLine(false)
                         .extendsImplementsOnOwnLines(true)
                         .throwsOnOwnLine(true)
+                        .binaryOperatorAtLineEnd(true)
                         .keepTypedBlankLines(true)
                         .maxKeptBlankLines(2)
                         .blankLinesAroundClassBody(false)
@@ -126,7 +128,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(41);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(42);
     }
 
     @Test
