@@ -55,6 +55,8 @@ public final class TailorbirdRules {
     private final boolean spaceAfterControlKeyword;
     private final boolean spaceAfterCast;
     private final boolean spaceBeforeArrayInitializerBrace;
+    private final boolean spaceAfterCommaInTypeArguments;
+    private final boolean spaceAroundAmpersandInTypeBounds;
     private final boolean arrayInitializerBraceSpaces;
     private final boolean closingParenOnOwnLine;
     private final boolean tryResourcesOnOwnLines;
@@ -102,6 +104,8 @@ public final class TailorbirdRules {
         this.spaceAfterControlKeyword = b.spaceAfterControlKeyword;
         this.spaceAfterCast = b.spaceAfterCast;
         this.spaceBeforeArrayInitializerBrace = b.spaceBeforeArrayInitializerBrace;
+        this.spaceAfterCommaInTypeArguments = b.spaceAfterCommaInTypeArguments;
+        this.spaceAroundAmpersandInTypeBounds = b.spaceAroundAmpersandInTypeBounds;
         this.arrayInitializerBraceSpaces = b.arrayInitializerBraceSpaces;
         this.closingParenOnOwnLine = b.closingParenOnOwnLine;
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
@@ -173,6 +177,8 @@ public final class TailorbirdRules {
                 .spaceAfterControlKeyword(true)
                 .spaceAfterCast(true)
                 .spaceBeforeArrayInitializerBrace(true)
+                .spaceAfterCommaInTypeArguments(true)
+                .spaceAroundAmpersandInTypeBounds(true)
                 .arrayInitializerBraceSpaces(false)
                 .closingParenOnOwnLine(false)
                 .tryResourcesOnOwnLines(false)
@@ -342,6 +348,22 @@ public final class TailorbirdRules {
      */
     public boolean spaceBeforeArrayInitializerBrace() {
         return spaceBeforeArrayInitializerBrace;
+    }
+
+    /**
+     * Whether a space follows each comma between type arguments and type parameters: {@code Map<K, V>} or
+     * {@code Map<K,V>}.
+     */
+    public boolean spaceAfterCommaInTypeArguments() {
+        return spaceAfterCommaInTypeArguments;
+    }
+
+    /**
+     * Whether spaces surround the {@code &} between the bounds of a type parameter or the types of an intersection
+     * cast: {@code <T extends A & B>} or {@code <T extends A&B>}.
+     */
+    public boolean spaceAroundAmpersandInTypeBounds() {
+        return spaceAroundAmpersandInTypeBounds;
     }
 
     /** {@code { 1, 2 }} when true, {@code {1, 2}} when false. */
@@ -539,6 +561,8 @@ public final class TailorbirdRules {
                 && spaceAfterControlKeyword == o.spaceAfterControlKeyword
                 && spaceAfterCast == o.spaceAfterCast
                 && spaceBeforeArrayInitializerBrace == o.spaceBeforeArrayInitializerBrace
+                && spaceAfterCommaInTypeArguments == o.spaceAfterCommaInTypeArguments
+                && spaceAroundAmpersandInTypeBounds == o.spaceAroundAmpersandInTypeBounds
                 && arrayInitializerBraceSpaces == o.arrayInitializerBraceSpaces
                 && closingParenOnOwnLine == o.closingParenOnOwnLine
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
@@ -589,6 +613,8 @@ public final class TailorbirdRules {
                 spaceAfterControlKeyword,
                 spaceAfterCast,
                 spaceBeforeArrayInitializerBrace,
+                spaceAfterCommaInTypeArguments,
+                spaceAroundAmpersandInTypeBounds,
                 arrayInitializerBraceSpaces,
                 closingParenOnOwnLine,
                 tryResourcesOnOwnLines,
@@ -644,6 +670,8 @@ public final class TailorbirdRules {
         private boolean spaceAfterControlKeyword = false;
         private boolean spaceAfterCast = true;
         private boolean spaceBeforeArrayInitializerBrace = true;
+        private boolean spaceAfterCommaInTypeArguments = true;
+        private boolean spaceAroundAmpersandInTypeBounds = true;
         private boolean arrayInitializerBraceSpaces = true;
         private boolean closingParenOnOwnLine = true;
         private boolean tryResourcesOnOwnLines = true;
@@ -739,6 +767,16 @@ public final class TailorbirdRules {
 
         public Builder spaceBeforeArrayInitializerBrace(boolean value) {
             this.spaceBeforeArrayInitializerBrace = value;
+            return this;
+        }
+
+        public Builder spaceAfterCommaInTypeArguments(boolean value) {
+            this.spaceAfterCommaInTypeArguments = value;
+            return this;
+        }
+
+        public Builder spaceAroundAmpersandInTypeBounds(boolean value) {
+            this.spaceAroundAmpersandInTypeBounds = value;
             return this;
         }
 

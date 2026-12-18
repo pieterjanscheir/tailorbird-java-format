@@ -1,0 +1,20 @@
+class TypeSpacingOff<K,V extends Comparable<V>&java.io.Serializable> {
+
+    Map<String,List<Map<K,V>>> field = new HashMap<String,List<Map<K,V>>>();
+    Map<String,Integer> diamond = new HashMap<>();
+
+    <A,B extends Number&Comparable<B>> Map<A,B> method(A a, B b, int c) {
+        Runnable r = (Runnable&java.io.Serializable) () -> {};
+        this.<A,B>method(a, b, 1);
+        call(a, b, c);
+        int[] array = { 1, 2 };
+        BiFunction<String,Integer,Map<String,VeryLongTypeNameNumberOne>> longOne =
+            new BiFunction<String,Integer,Map<String,VeryLongTypeNameNumberOne>>() {};
+        return Collections.<A,B>emptyMap();
+    }
+
+    record Pair<L,R>(L left, R right) {}
+
+    interface Api<T,U> extends Function<T,U>, Supplier<T> {}
+
+}

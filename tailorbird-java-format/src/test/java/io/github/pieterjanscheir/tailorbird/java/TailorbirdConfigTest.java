@@ -48,6 +48,8 @@ class TailorbirdConfigTest {
             spaceAfterControlKeyword: true
             spaceAfterCast: false
             spaceBeforeArrayInitializerBrace: false
+            spaceAfterCommaInTypeArguments: false
+            spaceAroundAmpersandInTypeBounds: false
             arrayInitializerBraceSpaces: false
             closingParenOnOwnLine: false
             tryResourcesOnOwnLines: false
@@ -99,6 +101,8 @@ class TailorbirdConfigTest {
                         .spaceAfterControlKeyword(true)
                         .spaceAfterCast(false)
                         .spaceBeforeArrayInitializerBrace(false)
+                        .spaceAfterCommaInTypeArguments(false)
+                        .spaceAroundAmpersandInTypeBounds(false)
                         .arrayInitializerBraceSpaces(false)
                         .closingParenOnOwnLine(false)
                         .tryResourcesOnOwnLines(false)
@@ -134,7 +138,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(45);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(47);
     }
 
     @Test
