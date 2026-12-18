@@ -1,0 +1,4 @@
+preset: palantir
+openingBraceOnOwnLine: true
+elseCatchFinallyOnOwnLine: true
+whileOnOwnLine: true

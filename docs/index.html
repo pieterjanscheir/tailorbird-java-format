@@ -243,6 +243,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
     <tr><td><a href="#rule-elsecatchfinallyonownline"><code>elseCatchFinallyOnOwnLine</code></a></td><td><code>false</code></td><td>When true, <code>else</code>, <code>catch</code> and <code>finally</code> start their own line after a block&#39;s <code>}</code>. When false, they follow the brace: <code>} else {</code>.</td></tr>
     <tr><td><a href="#rule-whileonownline"><code>whileOnOwnLine</code></a></td><td><code>false</code></td><td>When true, the <code>while</code> of a do-while loop starts its own line after the loop&#39;s <code>}</code>. When false, it follows the brace: <code>} while (x);</code>.</td></tr>
+    <tr><td><a href="#rule-openingbraceonownline"><code>openingBraceOnOwnLine</code></a></td><td><code>false</code></td><td>When true, the <code>{</code> of a type, method or statement block starts its own line. When false, it ends the line of the declaration or statement.</td></tr>
     <tr><td><a href="#rule-indentswitchcases"><code>indentSwitchCases</code></a></td><td><code>true</code></td><td>The <code>case</code> labels of a switch are indented from the <code>switch</code>. When false, they line up with it.</td></tr>
     <tr><td><a href="#rule-enumconstantsonownlines"><code>enumConstantsOnOwnLines</code></a></td><td><code>true</code></td><td>Each enum constant on its own line. When false, constants share a line while they fit.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
@@ -289,6 +290,7 @@ tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 elseCatchFinallyOnOwnLine: false
 whileOnOwnLine: false
+openingBraceOnOwnLine: false
 indentSwitchCases: true
 enumConstantsOnOwnLines: true
 wrapping:
@@ -841,6 +843,58 @@ class Orders {
         }
         while(more());
     }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-openingbraceonownline">
+<h4><code>openingBraceOnOwnLine</code></h4>
+<p>When true, the opening brace of a class, interface, enum, record, method, constructor, initializer or statement block (<code>if</code>, <code>else</code>, <code>for</code>, <code>while</code>, <code>do</code>, <code>try</code>, <code>catch</code>, <code>finally</code>, <code>synchronized</code>, a <code>switch</code> statement) starts its own line, under the start of the declaration or statement. Braces inside expressions stay at the end of the line: lambdas, anonymous classes, switch expressions and array initializers; so do the block of a <code>case</code> and an empty body written as <code>{}</code>. For the Allman style, combine it with <code>elseCatchFinallyOnOwnLine</code> and <code>whileOnOwnLine</code>.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void run(List&lt;String&gt; names) {
+        if (names.isEmpty()) {
+            return;
+        }
+        names.forEach(name -&gt; {
+            print(name);
+        });
+    }
+    void empty() {}
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">openingBraceOnOwnLine: false</div><pre><code>class Example {
+
+    void run(List&lt;String&gt; names) {
+        if(names.isEmpty()) {
+            return;
+        }
+        names.forEach(
+            name -&gt; {
+                print(name);
+            }
+        );
+    }
+
+    void empty() {}
+
+}</code></pre></div>
+<div><div class="label yaml">openingBraceOnOwnLine: true</div><pre><code>class Example
+{
+
+    void run(List&lt;String&gt; names)
+    {
+        if(names.isEmpty())
+        {
+            return;
+        }
+        names.forEach(
+            name -&gt; {
+                print(name);
+            }
+        );
+    }
+
+    void empty() {}
 
 }</code></pre></div>
 </div></div>

@@ -243,6 +243,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>不带花括号的 <code>if</code>、<code>for</code> 或 <code>while</code> 语句体总是另起一行。为 false 时，<code>if (x) return;</code> 可以保持在同一行。<a href="#blocks">示例</a>。</td></tr>
     <tr><td><a href="#rule-elsecatchfinallyonownline"><code>elseCatchFinallyOnOwnLine</code></a></td><td><code>false</code></td><td>为 true 时，<code>else</code>、<code>catch</code> 和 <code>finally</code> 在代码块的 <code>}</code> 之后另起一行。为 false 时，它们紧跟在花括号之后：<code>} else {</code>。</td></tr>
     <tr><td><a href="#rule-whileonownline"><code>whileOnOwnLine</code></a></td><td><code>false</code></td><td>为 true 时，do-while 循环的 <code>while</code> 在循环的 <code>}</code> 之后另起一行。为 false 时，它紧跟在花括号之后：<code>} while (x);</code>。</td></tr>
+    <tr><td><a href="#rule-openingbraceonownline"><code>openingBraceOnOwnLine</code></a></td><td><code>false</code></td><td>为 true 时，类型、方法或语句块的 <code>{</code> 另起一行。为 false 时，它位于声明或语句所在行的末尾。</td></tr>
     <tr><td><a href="#rule-indentswitchcases"><code>indentSwitchCases</code></a></td><td><code>true</code></td><td>switch 的 <code>case</code> 标签相对于 <code>switch</code> 缩进。为 false 时，它们与 <code>switch</code> 对齐。</td></tr>
     <tr><td><a href="#rule-enumconstantsonownlines"><code>enumConstantsOnOwnLines</code></a></td><td><code>true</code></td><td>每个枚举常量各占一行。为 false 时，只要放得下，多个常量共用一行。</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>方法链只有在最后一个 <code>.</code> 位于此列之前时才保持在一行。</td></tr>
@@ -289,6 +290,7 @@ tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 elseCatchFinallyOnOwnLine: false
 whileOnOwnLine: false
+openingBraceOnOwnLine: false
 indentSwitchCases: true
 enumConstantsOnOwnLines: true
 wrapping:
@@ -841,6 +843,58 @@ class Orders {
         }
         while(more());
     }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-openingbraceonownline">
+<h4><code>openingBraceOnOwnLine</code></h4>
+<p>为 true 时，类、接口、枚举、记录、方法、构造器、初始化块或语句块（<code>if</code>、<code>else</code>、<code>for</code>、<code>while</code>、<code>do</code>、<code>try</code>、<code>catch</code>、<code>finally</code>、<code>synchronized</code>、<code>switch</code> 语句）的左花括号另起一行，位于声明或语句的起始位置下方。表达式内部的花括号仍留在行尾：lambda、匿名类、switch 表达式和数组初始化器；<code>case</code> 的代码块以及写作 <code>{}</code> 的空主体也是如此。若要得到 Allman 风格，可与 <code>elseCatchFinallyOnOwnLine</code> 和 <code>whileOnOwnLine</code> 一起使用。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>false</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    void run(List&lt;String&gt; names) {
+        if (names.isEmpty()) {
+            return;
+        }
+        names.forEach(name -&gt; {
+            print(name);
+        });
+    }
+    void empty() {}
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">openingBraceOnOwnLine: false</div><pre><code>class Example {
+
+    void run(List&lt;String&gt; names) {
+        if(names.isEmpty()) {
+            return;
+        }
+        names.forEach(
+            name -&gt; {
+                print(name);
+            }
+        );
+    }
+
+    void empty() {}
+
+}</code></pre></div>
+<div><div class="label yaml">openingBraceOnOwnLine: true</div><pre><code>class Example
+{
+
+    void run(List&lt;String&gt; names)
+    {
+        if(names.isEmpty())
+        {
+            return;
+        }
+        names.forEach(
+            name -&gt; {
+                print(name);
+            }
+        );
+    }
+
+    void empty() {}
 
 }</code></pre></div>
 </div></div>
