@@ -21,3 +21,4 @@ formatter-testdata palantir tailorbird-testdata/LineCommentsNotWrapped.java #53
 formatter-testdata google tailorbird-testdata/LineCommentsNotWrapped.java #53
 formatter-testdata palantir tailorbird-testdata/LineCommentsNotWrappedSecondRun.java #53
 formatter-testdata google tailorbird-testdata/LineCommentsNotWrappedSecondRun.java #53
+formatter-testdata google tailorbird-testdata/StringWrapLiteralBoundary.java #54
