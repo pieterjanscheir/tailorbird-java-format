@@ -286,6 +286,12 @@ public class Java14InputAstVisitor extends JavaInputAstVisitor {
             labels = node.getExpressions();
             isDefault = labels.isEmpty();
         }
+        // Tailorbird: with wrapping.caseGuardOnCaseLine the labels and the guard are a level of their own, so the guard
+        // moves to the next line only when it doesn't fit, not whenever the case's body takes several lines.
+        boolean guardLevel = getGuard(node) != null && rule(TailorbirdRules::caseGuardOnCaseLine);
+        if (guardLevel) {
+            builder.open(ZERO);
+        }
         if (isDefault) {
             token("default", ZERO);
         } else {
@@ -310,6 +316,9 @@ public class Java14InputAstVisitor extends JavaInputAstVisitor {
             token("when");
             builder.space();
             scan(guard, null);
+        }
+        if (guardLevel) {
+            builder.close();
         }
 
         switch (node.getCaseKind()) {
