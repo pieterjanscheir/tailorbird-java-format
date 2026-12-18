@@ -1,0 +1,62 @@
+package example;
+
+class Switches {
+
+    String oldStyle(int day) {
+        switch(day) {
+        case 1:
+        case 7:
+            return "weekend";
+        case 2: {
+            log(day);
+            return "monday";
+        }
+        // a comment before a case
+        case 3:
+            // a comment in a case
+            log(day);
+            break;
+        default:
+            return "weekday";
+        }
+        switch(day) { // a comment after the brace
+        case 1:
+            break;
+        }
+        return "";
+    }
+
+    String arrows(Object value) {
+        switch(value) {
+        case Integer i -> log(i);
+        case String s when s.isEmpty() -> log(s);
+        case Long l -> {
+            log(l);
+        }
+        default -> throw new IllegalArgumentException();
+        }
+        return switch(value) {
+        case Integer i -> "int";
+        case String s -> {
+            String t = s.trim();
+            yield t;
+        }
+        case null, default -> "other";
+        };
+    }
+
+    int nested(int a, int b) {
+        switch(a) {
+        case 1:
+            switch(b) {
+            case 2:
+                return 3;
+            default:
+                return 4;
+            }
+        default:
+            return 0;
+        }
+    }
+
+}

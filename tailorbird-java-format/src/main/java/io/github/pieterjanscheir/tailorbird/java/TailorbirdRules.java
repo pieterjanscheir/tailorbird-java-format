@@ -53,6 +53,7 @@ public final class TailorbirdRules {
     private final boolean tryResourcesOnOwnLines;
     private final boolean bodyWithoutBracesOnOwnLine;
     private final boolean elseCatchFinallyOnOwnLine;
+    private final boolean indentSwitchCases;
     private final boolean enumConstantsOnOwnLines;
     private final boolean keepTypedBlankLines;
     private final int maxKeptBlankLines;
@@ -90,6 +91,7 @@ public final class TailorbirdRules {
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
         this.bodyWithoutBracesOnOwnLine = b.bodyWithoutBracesOnOwnLine;
         this.elseCatchFinallyOnOwnLine = b.elseCatchFinallyOnOwnLine;
+        this.indentSwitchCases = b.indentSwitchCases;
         this.enumConstantsOnOwnLines = b.enumConstantsOnOwnLines;
         this.keepTypedBlankLines = b.keepTypedBlankLines;
         this.maxKeptBlankLines = b.maxKeptBlankLines;
@@ -151,6 +153,7 @@ public final class TailorbirdRules {
                 .tryResourcesOnOwnLines(false)
                 .bodyWithoutBracesOnOwnLine(false)
                 .elseCatchFinallyOnOwnLine(false)
+                .indentSwitchCases(true)
                 .enumConstantsOnOwnLines(true)
                 .keepTypedBlankLines(true)
                 .maxKeptBlankLines(1)
@@ -280,6 +283,11 @@ public final class TailorbirdRules {
     /** An else, catch or finally after a block's closing brace starts its own line, instead of following the brace. */
     public boolean elseCatchFinallyOnOwnLine() {
         return elseCatchFinallyOnOwnLine;
+    }
+
+    /** The case labels of a switch are indented from the switch; when false they line up with it. */
+    public boolean indentSwitchCases() {
+        return indentSwitchCases;
     }
 
     /**
@@ -425,6 +433,7 @@ public final class TailorbirdRules {
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
                 && bodyWithoutBracesOnOwnLine == o.bodyWithoutBracesOnOwnLine
                 && elseCatchFinallyOnOwnLine == o.elseCatchFinallyOnOwnLine
+                && indentSwitchCases == o.indentSwitchCases
                 && enumConstantsOnOwnLines == o.enumConstantsOnOwnLines
                 && keepTypedBlankLines == o.keepTypedBlankLines
                 && maxKeptBlankLines == o.maxKeptBlankLines
@@ -465,6 +474,7 @@ public final class TailorbirdRules {
                 tryResourcesOnOwnLines,
                 bodyWithoutBracesOnOwnLine,
                 elseCatchFinallyOnOwnLine,
+                indentSwitchCases,
                 enumConstantsOnOwnLines,
                 keepTypedBlankLines,
                 maxKeptBlankLines,
@@ -510,6 +520,7 @@ public final class TailorbirdRules {
         private boolean tryResourcesOnOwnLines = true;
         private boolean bodyWithoutBracesOnOwnLine = true;
         private boolean elseCatchFinallyOnOwnLine = false;
+        private boolean indentSwitchCases = true;
         private boolean enumConstantsOnOwnLines = true;
         private boolean keepTypedBlankLines = false;
         private int maxKeptBlankLines = 1;
@@ -617,6 +628,11 @@ public final class TailorbirdRules {
 
         public Builder elseCatchFinallyOnOwnLine(boolean value) {
             this.elseCatchFinallyOnOwnLine = value;
+            return this;
+        }
+
+        public Builder indentSwitchCases(boolean value) {
+            this.indentSwitchCases = value;
             return this;
         }
 

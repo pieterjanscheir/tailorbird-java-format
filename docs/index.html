@@ -241,6 +241,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>A try with several resources puts each one on its own line, with <code>(</code> and <code>)</code> on their own lines.</td></tr>
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
     <tr><td><a href="#rule-elsecatchfinallyonownline"><code>elseCatchFinallyOnOwnLine</code></a></td><td><code>false</code></td><td>When true, <code>else</code>, <code>catch</code> and <code>finally</code> start their own line after a block&#39;s <code>}</code>. When false, they follow the brace: <code>} else {</code>.</td></tr>
+    <tr><td><a href="#rule-indentswitchcases"><code>indentSwitchCases</code></a></td><td><code>true</code></td><td>The <code>case</code> labels of a switch are indented from the <code>switch</code>. When false, they line up with it.</td></tr>
     <tr><td><a href="#rule-enumconstantsonownlines"><code>enumConstantsOnOwnLines</code></a></td><td><code>true</code></td><td>Each enum constant on its own line. When false, constants share a line while they fit.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
@@ -280,6 +281,7 @@ closingParenOnOwnLine: true
 tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 elseCatchFinallyOnOwnLine: false
+indentSwitchCases: true
 enumConstantsOnOwnLines: true
 wrapping:
   methodChainColumnLimit: 80
@@ -774,6 +776,49 @@ class Orders {
         }
         finally {
             close();
+        }
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-indentswitchcases">
+<h4><code>indentSwitchCases</code></h4>
+<p>The <code>case</code> and <code>default</code> labels of a switch are indented from the <code>switch</code> keyword. When false they line up with it, and the code in each case is indented one level. This applies to switch statements and switch expressions.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>true</code> · <code>google</code>: <code>true</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    String name(int day) {
+        switch (day) {
+            case 6:
+            case 7:
+                return "weekend";
+            default:
+                return "weekday";
+        }
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">indentSwitchCases: true</div><pre><code>class Example {
+
+    String name(int day) {
+        switch(day) {
+            case 6:
+            case 7:
+                return "weekend";
+            default:
+                return "weekday";
+        }
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">indentSwitchCases: false</div><pre><code>class Example {
+
+    String name(int day) {
+        switch(day) {
+        case 6:
+        case 7:
+            return "weekend";
+        default:
+            return "weekday";
         }
     }
 
