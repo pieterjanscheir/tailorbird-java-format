@@ -4088,8 +4088,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
 
     /**
      * Tailorbird: whether a class member gets a blank line before and after it. Fields follow
-     * {@code blankLines.betweenFields} and {@code blankLines.aroundFieldsWithJavadoc}, interface methods {@code blankLines.aroundInterfaceMethods};
-     * other methods, nested types and initializers always get one.
+     * {@code blankLines.betweenFields} and {@code blankLines.aroundFieldsWithJavadoc}, interface methods without a
+     * body {@code blankLines.aroundInterfaceMethods}; other methods, nested types and initializers always get one.
      */
     private boolean tailorbirdBlankLineAround(Tree bodyDeclaration) {
         if (bodyDeclaration instanceof VariableTree) {
@@ -4097,7 +4097,9 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
                     || (rule(TailorbirdRules::blankLinesAroundFieldsWithJavadoc) && hasJavaDoc(bodyDeclaration));
         }
         if (bodyDeclaration instanceof MethodTree && isInInterface()) {
-            return rule(TailorbirdRules::blankLinesAroundInterfaceMethods);
+            // A default, static or private method has a body, and is laid out like a method in a class.
+            return ((MethodTree) bodyDeclaration).getBody() != null
+                    || rule(TailorbirdRules::blankLinesAroundInterfaceMethods);
         }
         return true;
     }

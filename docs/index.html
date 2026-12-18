@@ -1151,7 +1151,7 @@ class Orders {
 </div></div>
 <div class="rule" id="rule-blanklines-aroundinterfacemethods">
 <h4><code>blankLines.aroundInterfaceMethods</code></h4>
-<p>A blank line around each method of an interface or annotation type. Methods in classes always get one.</p>
+<p>A blank line around each method of an interface or annotation type. Methods in classes always get one, and so do interface methods with a body (<code>default</code>, <code>static</code> and <code>private</code> methods).</p>
 <table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>true</code> · <code>google</code>: <code>true</code></td></tr></table>
 <details><summary>Input</summary><pre><code>interface Repository {
     void save();
@@ -1976,7 +1976,7 @@ void check(int x) {
 <p>Empty bodies such as <code>void empty() {}</code> and <code>static class Empty {}</code> stay on one line.</p>
 
 <h3 id="blank-lines">Blank lines</h3>
-<p>Blank lines typed inside methods are removed, including before comments. Classes, interfaces and nested classes get one blank line after the header and before the closing brace. Fields have no blank lines between them, also when they have JavaDoc; methods, constructors, nested types and initializers get one around them. Interface methods have none. Enums have no blank line after the header or before the closing brace.</p>
+<p>Blank lines typed inside methods are removed, including before comments. Classes, interfaces and nested classes get one blank line after the header and before the closing brace. Fields have no blank lines between them, also when they have JavaDoc; methods, constructors, nested types and initializers get one around them. Interface methods have none, unless they have a body. Enums have no blank line after the header or before the closing brace.</p>
 <div class="compare">
 <div><div class="label before">Before</div><pre><code>class BlankLines {
     private int first;

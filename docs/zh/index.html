@@ -1151,7 +1151,7 @@ class Orders {
 </div></div>
 <div class="rule" id="rule-blanklines-aroundinterfacemethods">
 <h4><code>blankLines.aroundInterfaceMethods</code></h4>
-<p>在接口或注解类型的每个方法前后加空行。类中的方法总是会有空行。</p>
+<p>在接口或注解类型的每个方法前后加空行。类中的方法总是会有空行，接口中带方法体的方法（<code>default</code>、<code>static</code> 和 <code>private</code> 方法）也是如此。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>false</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>true</code> · <code>google</code>: <code>true</code></td></tr></table>
 <details><summary>输入</summary><pre><code>interface Repository {
     void save();
@@ -1976,7 +1976,7 @@ void check(int x) {
 <p>空的主体，例如 <code>void empty() {}</code> 和 <code>static class Empty {}</code>，保持在一行内。</p>
 
 <h3 id="blank-lines">空行</h3>
-<p>方法内部输入的空行会被删除，注释前的空行也不例外。类、接口和嵌套类在声明头之后和右花括号之前各有一个空行。字段之间没有空行，即使字段带有 JavaDoc 也是如此；方法、构造器、嵌套类型和初始化块前后各有一个空行。接口方法之间没有空行。枚举在声明头之后和右花括号之前都没有空行。</p>
+<p>方法内部输入的空行会被删除，注释前的空行也不例外。类、接口和嵌套类在声明头之后和右花括号之前各有一个空行。字段之间没有空行，即使字段带有 JavaDoc 也是如此；方法、构造器、嵌套类型和初始化块前后各有一个空行。接口方法之间没有空行，带方法体的除外。枚举在声明头之后和右花括号之前都没有空行。</p>
 <div class="compare">
 <div><div class="label before">格式化前</div><pre><code>class BlankLines {
     private int first;
