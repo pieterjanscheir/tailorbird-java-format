@@ -53,6 +53,7 @@ import javax.annotation.Nullable;
  * indentWithTabs: false
  * spaceAfterControlKeyword: false
  * spaceAfterCast: true
+ * spaceBeforeArrayInitializerBrace: true
  * arrayInitializerBraceSpaces: true
  * closingParenOnOwnLine: true
  * tryResourcesOnOwnLines: true
@@ -124,6 +125,7 @@ public final class TailorbirdConfig {
                     .put("indentWithTabs", (b, v) -> b.indentWithTabs(v.bool()))
                     .put("spaceAfterControlKeyword", (b, v) -> b.spaceAfterControlKeyword(v.bool()))
                     .put("spaceAfterCast", (b, v) -> b.spaceAfterCast(v.bool()))
+                    .put("spaceBeforeArrayInitializerBrace", (b, v) -> b.spaceBeforeArrayInitializerBrace(v.bool()))
                     .put("arrayInitializerBraceSpaces", (b, v) -> b.arrayInitializerBraceSpaces(v.bool()))
                     .put("closingParenOnOwnLine", (b, v) -> b.closingParenOnOwnLine(v.bool()))
                     .put("tryResourcesOnOwnLines", (b, v) -> b.tryResourcesOnOwnLines(v.bool()))

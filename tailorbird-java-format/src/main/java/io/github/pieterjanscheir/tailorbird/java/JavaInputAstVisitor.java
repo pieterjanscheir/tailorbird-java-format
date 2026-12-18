@@ -578,7 +578,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.close();
         }
         if (node.getInitializers() != null) {
-            if (node.getType() != null) {
+            // Tailorbird: spaceBeforeArrayInitializerBrace: new int[] {1} or new int[]{1}.
+            if (node.getType() != null && (!tailorbird() || rule(TailorbirdRules::spaceBeforeArrayInitializerBrace))) {
                 builder.space();
             }
             visitArrayInitializer(node.getInitializers());

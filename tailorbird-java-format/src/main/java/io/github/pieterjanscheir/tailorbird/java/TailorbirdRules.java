@@ -51,6 +51,7 @@ public final class TailorbirdRules {
     private final boolean indentWithTabs;
     private final boolean spaceAfterControlKeyword;
     private final boolean spaceAfterCast;
+    private final boolean spaceBeforeArrayInitializerBrace;
     private final boolean arrayInitializerBraceSpaces;
     private final boolean closingParenOnOwnLine;
     private final boolean tryResourcesOnOwnLines;
@@ -93,6 +94,7 @@ public final class TailorbirdRules {
         this.indentWithTabs = b.indentWithTabs;
         this.spaceAfterControlKeyword = b.spaceAfterControlKeyword;
         this.spaceAfterCast = b.spaceAfterCast;
+        this.spaceBeforeArrayInitializerBrace = b.spaceBeforeArrayInitializerBrace;
         this.arrayInitializerBraceSpaces = b.arrayInitializerBraceSpaces;
         this.closingParenOnOwnLine = b.closingParenOnOwnLine;
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
@@ -159,6 +161,7 @@ public final class TailorbirdRules {
                 .indentWithTabs(false)
                 .spaceAfterControlKeyword(true)
                 .spaceAfterCast(true)
+                .spaceBeforeArrayInitializerBrace(true)
                 .arrayInitializerBraceSpaces(false)
                 .closingParenOnOwnLine(false)
                 .tryResourcesOnOwnLines(false)
@@ -294,6 +297,14 @@ public final class TailorbirdRules {
     /** A space between a cast's closing parenthesis and the expression: {@code (int) x}. */
     public boolean spaceAfterCast() {
         return spaceAfterCast;
+    }
+
+    /**
+     * Whether a space separates {@code new int[]} from the opening brace of its initializer: {@code new int[] {1, 2}}
+     * or {@code new int[]{1, 2}}.
+     */
+    public boolean spaceBeforeArrayInitializerBrace() {
+        return spaceBeforeArrayInitializerBrace;
     }
 
     /** {@code { 1, 2 }} when true, {@code {1, 2}} when false. */
@@ -478,6 +489,7 @@ public final class TailorbirdRules {
                 && indentWithTabs == o.indentWithTabs
                 && spaceAfterControlKeyword == o.spaceAfterControlKeyword
                 && spaceAfterCast == o.spaceAfterCast
+                && spaceBeforeArrayInitializerBrace == o.spaceBeforeArrayInitializerBrace
                 && arrayInitializerBraceSpaces == o.arrayInitializerBraceSpaces
                 && closingParenOnOwnLine == o.closingParenOnOwnLine
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
@@ -523,6 +535,7 @@ public final class TailorbirdRules {
                 indentWithTabs,
                 spaceAfterControlKeyword,
                 spaceAfterCast,
+                spaceBeforeArrayInitializerBrace,
                 arrayInitializerBraceSpaces,
                 closingParenOnOwnLine,
                 tryResourcesOnOwnLines,
@@ -573,6 +586,7 @@ public final class TailorbirdRules {
         private boolean indentWithTabs = false;
         private boolean spaceAfterControlKeyword = false;
         private boolean spaceAfterCast = true;
+        private boolean spaceBeforeArrayInitializerBrace = true;
         private boolean arrayInitializerBraceSpaces = true;
         private boolean closingParenOnOwnLine = true;
         private boolean tryResourcesOnOwnLines = true;
@@ -662,6 +676,11 @@ public final class TailorbirdRules {
 
         public Builder spaceAfterCast(boolean value) {
             this.spaceAfterCast = value;
+            return this;
+        }
+
+        public Builder spaceBeforeArrayInitializerBrace(boolean value) {
+            this.spaceBeforeArrayInitializerBrace = value;
             return this;
         }
 
