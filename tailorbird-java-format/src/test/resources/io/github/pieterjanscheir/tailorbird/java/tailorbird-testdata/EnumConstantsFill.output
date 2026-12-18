@@ -1,0 +1,91 @@
+package example;
+
+class Enums {
+
+    enum Color {
+        RED, GREEN, BLUE
+    }
+
+    enum Direction {
+        NORTH, EAST, SOUTH, WEST;
+
+        Direction opposite() {
+            return values()[(ordinal() + 2) % 4];
+        }
+    }
+
+    enum TrailingComma {
+        ONE, TWO,
+    }
+
+    enum Planet {
+        MERCURY(3.303e+23, 2.4397e6), VENUS(4.869e+24, 6.0518e6), EARTH(5.976e+24, 6.37814e6),
+        MARS(6.421e+23, 3.3972e6), JUPITER(1.9e+27, 7.1492e7), SATURN(5.688e+26, 6.0268e7);
+
+        Planet(double mass, double radius) {}
+    }
+
+    enum Commented {
+        // the first
+        FIRST,
+        SECOND,
+        /** The third. */
+        THIRD,
+        FOURTH
+    }
+
+    enum TrailingComments {
+        FIRST, // the first
+        SECOND,
+        THIRD, // the third
+        FOURTH
+    }
+
+    enum CommentAfterTrailingComma {
+        FIRST,
+        SECOND, // the second
+    }
+
+    enum CommentAfterLast {
+        FIRST,
+        SECOND /* the second */;
+
+        void run() {}
+    }
+
+    enum TypedBlankLine {
+        FIRST, SECOND
+    }
+
+    enum WithBodies {
+        PLUS {
+
+            int apply(int a, int b) {
+                return a + b;
+            }
+        },
+        MINUS {
+
+            int apply(int a, int b) {
+                return a - b;
+            }
+        };
+
+        abstract int apply(int a, int b);
+    }
+
+    enum Annotated {
+        @Deprecated
+        OLD,
+        NEW
+    }
+
+    enum OnlyMembers {
+        ;
+
+        void run() {}
+    }
+
+    enum Empty {}
+
+}

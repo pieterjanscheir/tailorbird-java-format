@@ -52,6 +52,7 @@ public final class TailorbirdRules {
     private final boolean tryResourcesOnOwnLines;
     private final boolean bodyWithoutBracesOnOwnLine;
     private final boolean elseCatchFinallyOnOwnLine;
+    private final boolean enumConstantsOnOwnLines;
     private final boolean keepTypedBlankLines;
     private final boolean blankLinesAroundClassBody;
     private final boolean blankLinesBetweenFields;
@@ -86,6 +87,7 @@ public final class TailorbirdRules {
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
         this.bodyWithoutBracesOnOwnLine = b.bodyWithoutBracesOnOwnLine;
         this.elseCatchFinallyOnOwnLine = b.elseCatchFinallyOnOwnLine;
+        this.enumConstantsOnOwnLines = b.enumConstantsOnOwnLines;
         this.keepTypedBlankLines = b.keepTypedBlankLines;
         this.blankLinesAroundClassBody = b.blankLinesAroundClassBody;
         this.blankLinesBetweenFields = b.blankLinesBetweenFields;
@@ -144,6 +146,7 @@ public final class TailorbirdRules {
                 .tryResourcesOnOwnLines(false)
                 .bodyWithoutBracesOnOwnLine(false)
                 .elseCatchFinallyOnOwnLine(false)
+                .enumConstantsOnOwnLines(true)
                 .keepTypedBlankLines(true)
                 .blankLinesAroundClassBody(false)
                 .blankLinesBetweenFields(false)
@@ -266,6 +269,15 @@ public final class TailorbirdRules {
     /** An else, catch or finally after a block's closing brace starts its own line, instead of following the brace. */
     public boolean elseCatchFinallyOnOwnLine() {
         return elseCatchFinallyOnOwnLine;
+    }
+
+    /**
+     * Each enum constant goes on its own line. When false, constants share a line while they fit; an enum with a
+     * constant that has a body or an annotation, or with a comment among its constants, still puts each on its own
+     * line.
+     */
+    public boolean enumConstantsOnOwnLines() {
+        return enumConstantsOnOwnLines;
     }
 
     /** Keep blank lines typed in code and between members; when false they are removed. */
@@ -393,6 +405,7 @@ public final class TailorbirdRules {
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
                 && bodyWithoutBracesOnOwnLine == o.bodyWithoutBracesOnOwnLine
                 && elseCatchFinallyOnOwnLine == o.elseCatchFinallyOnOwnLine
+                && enumConstantsOnOwnLines == o.enumConstantsOnOwnLines
                 && keepTypedBlankLines == o.keepTypedBlankLines
                 && blankLinesAroundClassBody == o.blankLinesAroundClassBody
                 && blankLinesBetweenFields == o.blankLinesBetweenFields
@@ -430,6 +443,7 @@ public final class TailorbirdRules {
                 tryResourcesOnOwnLines,
                 bodyWithoutBracesOnOwnLine,
                 elseCatchFinallyOnOwnLine,
+                enumConstantsOnOwnLines,
                 keepTypedBlankLines,
                 blankLinesAroundClassBody,
                 blankLinesBetweenFields,
@@ -472,6 +486,7 @@ public final class TailorbirdRules {
         private boolean tryResourcesOnOwnLines = true;
         private boolean bodyWithoutBracesOnOwnLine = true;
         private boolean elseCatchFinallyOnOwnLine = false;
+        private boolean enumConstantsOnOwnLines = true;
         private boolean keepTypedBlankLines = false;
         private boolean blankLinesAroundClassBody = true;
         private boolean blankLinesBetweenFields = false;
@@ -572,6 +587,11 @@ public final class TailorbirdRules {
 
         public Builder elseCatchFinallyOnOwnLine(boolean value) {
             this.elseCatchFinallyOnOwnLine = value;
+            return this;
+        }
+
+        public Builder enumConstantsOnOwnLines(boolean value) {
+            this.enumConstantsOnOwnLines = value;
             return this;
         }
 
