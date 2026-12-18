@@ -130,6 +130,97 @@ class TailorbirdLineRangeTest {
             """);
     }
 
+    @Test
+    void only_the_braces_in_the_lines_move_to_their_own_line() throws Exception {
+        TailorbirdRules rules =
+                TailorbirdRules.builder().openingBraceOnOwnLine(true).build();
+        String input = """
+            class C {
+                void f(int x) {
+                    if (x > 0) {
+                        up();
+                    }
+                    while (x < 0) {
+                        down();
+                    }
+                }
+            }
+            """;
+
+        // Line 6 is the while statement: its brace moves, the method's and the if's stay.
+        assertThat(format("--lines=6", input, rules)).isEqualTo("""
+            class C {
+                void f(int x) {
+                    if (x > 0) {
+                        up();
+                    }
+                    while(x < 0)
+                    {
+                        down();
+                    }
+                }
+            }
+            """);
+    }
+
+    @Test
+    void only_the_method_header_in_the_lines_gets_its_throws_on_its_own_line() throws Exception {
+        TailorbirdRules rules = TailorbirdRules.builder().throwsOnOwnLine(true).build();
+        String input = """
+            class D {
+                void f() throws Exception {
+                    go();
+                }
+                void g() throws Exception {
+                    go();
+                }
+            }
+            """;
+
+        // The blank line before the method is part of formatting it.
+        assertThat(format("--lines=5", input, rules)).isEqualTo("""
+            class D {
+                void f() throws Exception {
+                    go();
+                }
+
+                void g()
+                    throws Exception {
+                    go();
+                }
+            }
+            """);
+    }
+
+    @Test
+    void only_the_expression_in_the_lines_gets_its_operators_at_the_line_end() throws Exception {
+        TailorbirdRules rules =
+                TailorbirdRules.builder().binaryOperatorAtLineEnd(true).build();
+        String input = """
+            class F {
+                boolean a = firstLongConditionName
+                        && secondLongConditionName;
+                boolean b = firstLongConditionName && secondLongConditionName && thirdLongConditionName && fourthLongConditionName && fifthLongConditionName;
+                boolean c = firstLongConditionName
+                        && secondLongConditionName;
+            }
+            """;
+
+        assertThat(format("--lines=4", input, rules)).isEqualTo("""
+            class F {
+                boolean a = firstLongConditionName
+                        && secondLongConditionName;
+                boolean b = firstLongConditionName &&
+                    secondLongConditionName &&
+                    thirdLongConditionName &&
+                    fourthLongConditionName &&
+                    fifthLongConditionName;
+                boolean c = firstLongConditionName
+                        && secondLongConditionName;
+            }
+            """);
+    }
+
     private static String format(String lines, String input, TailorbirdRules rules) throws Exception {
         return new FormatFileCallable(
                         CommandLineOptionsParser.parse(List.of(lines, "-")),
