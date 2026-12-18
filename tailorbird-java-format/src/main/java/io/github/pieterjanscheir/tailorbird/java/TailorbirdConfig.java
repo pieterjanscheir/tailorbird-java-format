@@ -71,6 +71,7 @@ import javax.annotation.Nullable;
  *   extendsImplementsOnOwnLines: false
  *   throwsOnOwnLine: false
  *   binaryOperatorAtLineEnd: false
+ *   ternaryOperatorAtLineEnd: false
  *   lineComments: true
  * blankLines:
  *   keepTyped: false
@@ -124,6 +125,7 @@ public final class TailorbirdConfig {
                     .put("wrapping.extendsImplementsOnOwnLines", (b, v) -> b.extendsImplementsOnOwnLines(v.bool()))
                     .put("wrapping.throwsOnOwnLine", (b, v) -> b.throwsOnOwnLine(v.bool()))
                     .put("wrapping.binaryOperatorAtLineEnd", (b, v) -> b.binaryOperatorAtLineEnd(v.bool()))
+                    .put("wrapping.ternaryOperatorAtLineEnd", (b, v) -> b.ternaryOperatorAtLineEnd(v.bool()))
                     .put("wrapping.lineComments", (b, v) -> b.wrapLineComments(v.bool()))
                     .put("indent", (b, v) -> b.indent(v.integer()))
                     .put("continuationIndent", (b, v) -> b.continuationIndent(v.integer()))

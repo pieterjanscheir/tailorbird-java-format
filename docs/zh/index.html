@@ -253,6 +253,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-extendsimplementsonownlines"><code>wrapping.extendsImplementsOnOwnLines</code></a></td><td><code>false</code></td><td>为 true 时，类型的 <code>extends</code>、<code>implements</code> 和 <code>permits</code> 子句各自另起一行。</td></tr>
     <tr><td><a href="#rule-wrapping-throwsonownline"><code>wrapping.throwsOnOwnLine</code></a></td><td><code>false</code></td><td>为 true 时，方法或构造器的 <code>throws</code> 子句另起一行。</td></tr>
     <tr><td><a href="#rule-wrapping-binaryoperatoratlineend"><code>wrapping.binaryOperatorAtLineEnd</code></a></td><td><code>false</code></td><td>为 true 时，折行的二元表达式在运算符之后断行，运算符位于行尾。为 false 时，每个续行以运算符开头。</td></tr>
+    <tr><td><a href="#rule-wrapping-ternaryoperatoratlineend"><code>wrapping.ternaryOperatorAtLineEnd</code></a></td><td><code>false</code></td><td>为 true 时，折行的条件表达式在 <code>?</code> 和 <code>:</code> 之后断行，它们位于行尾。为 false 时，每个续行以其中之一开头。</td></tr>
     <tr><td><a href="#rule-wrapping-linecomments"><code>wrapping.lineComments</code></a></td><td><code>true</code></td><td>为 true 时，超过行长度的 <code>//</code> 注释会折到后续行。为 false 时，它保持在一行内。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
     <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>启用 <code>keepTyped</code> 时，最多保留多少个连续空行；超出的部分会减少到这个数量。</td></tr>
@@ -302,6 +303,7 @@ wrapping:
   extendsImplementsOnOwnLines: false
   throwsOnOwnLine: false
   binaryOperatorAtLineEnd: false
+  ternaryOperatorAtLineEnd: false
   lineComments: true
 blankLines:
   keepTyped: false
@@ -1178,6 +1180,35 @@ class Orders {
             email.contains(&quot;@&quot;) &amp;&amp;
             age &gt;= MINIMUM_AGE &amp;&amp;
             age &lt;= MAXIMUM_AGE;
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-ternaryoperatoratlineend">
+<h4><code>wrapping.ternaryOperatorAtLineEnd</code></h4>
+<p>条件表达式（<code>a ? b : c</code>）在一行内放不下时的断行位置：在 <code>?</code> 和 <code>:</code> 之后断行，它们位于行尾；或在它们之前断行，每个续行以其中之一开头。跟在注释之后的 <code>?</code> 或 <code>:</code> 仍留在行首。二元运算符由 <code>wrapping.binaryOperatorAtLineEnd</code> 决定。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>false</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT ? order.customer().preferredName() + &quot; (express)&quot; : order.customer().preferredName();
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;ternaryOperatorAtLineEnd: false</div><pre><code>class Example {
+
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT
+            ? order.customer().preferredName() + &quot; (express)&quot;
+            : order.customer().preferredName();
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;ternaryOperatorAtLineEnd: true</div><pre><code>class Example {
+
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT ?
+            order.customer().preferredName() + &quot; (express)&quot; :
+            order.customer().preferredName();
     }
 
 }</code></pre></div>
