@@ -2034,7 +2034,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-annotations-fields">
 <h4><code>annotations.fields</code></h4>
-<p>字段注解的位置。<code>vertical</code> 让每个注解各占一行，与上游的做法一致。<code>inline</code> 在不超过 <code>lineLength</code> 时把注解留在字段所在的行，放不下时每个注解各占一行；适合测试中的 <code>@Mock</code> 字段。<code>keep</code> 在你于注解和字段之间写了换行时等同于 <code>vertical</code>，否则等同于 <code>inline</code>。</p>
+<p>字段注解的位置。<code>vertical</code> 让每个注解各占一行，与上游的做法一致。<code>inline</code> 在不超过 <code>lineLength</code> 时把注解留在字段所在的行，放不下时把注解放到字段上方；适合测试中的 <code>@Mock</code> 字段。<code>keep</code> 在你于注解和字段之间写了换行时等同于 <code>vertical</code>。否则，只要字段在一行内放得下，注解就留在字段所在的行；放不下时，注解在字段上方每个各占一行，这样下一次运行会发现它们是竖排书写的，并保持不变。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>vertical</code>、<code>inline</code> 或 <code>keep</code></td></tr><tr><th>默认值</th><td><code>vertical</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>vertical</code> · <code>google</code>: <code>vertical</code></td></tr></table>
 <details><summary>输入</summary><pre><code>class Example {
     @Mock private OrderService orderService;
@@ -2070,7 +2070,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-annotations-parameters">
 <h4><code>annotations.parameters</code></h4>
-<p>方法和构造器参数注解的位置，取值相同。<code>inline</code> 是上游的布局。使用 <code>vertical</code>（或对按此方式书写的参数使用 <code>keep</code>）时，每个注解各占一行，参数也每个各占一行。record 组件保持上游的布局。</p>
+<p>方法和构造器参数注解的位置，取值相同。<code>inline</code> 是上游的布局。使用 <code>vertical</code>（或对按此方式书写的参数使用 <code>keep</code>）时，每个注解各占一行，参数也每个各占一行。使用 <code>keep</code> 时，写在一行内但放不下的参数，其注解同样每个各占一行，这样下一次运行会保持不变。除此之外，record 组件保持上游的布局。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>vertical</code>、<code>inline</code> 或 <code>keep</code></td></tr><tr><th>默认值</th><td><code>inline</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>inline</code> · <code>google</code>: <code>inline</code></td></tr></table>
 <details><summary>输入</summary><pre><code>class Example {
     void place(@Nullable
