@@ -1328,7 +1328,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-javadoc-enabled">
 <h4><code>javadoc.enabled</code></h4>
-<p>Apply the <code>javadoc</code> settings below, except <code>javadoc.wrap</code>. When false, JavaDoc is left exactly as written. One-line JavaDoc and JavaDoc containing <code>&lt;pre&gt;</code> are never changed.</p>
+<p>Apply the <code>javadoc</code> settings below, except <code>javadoc.wrap</code>. When false, JavaDoc is left exactly as written. One-line JavaDoc is never changed, and neither is JavaDoc containing <code>&lt;pre&gt;</code> or a <code>{@code}</code>, <code>{@literal}</code> or <code>{@snippet}</code> tag that runs over several lines.</p>
 <table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
 <details><summary>Input</summary><pre><code>class Example {
     /**

@@ -33,19 +33,21 @@ import java.util.regex.Pattern;
  *       ({@code singleSpaceAfterTagName})
  * </ul>
  *
- * <p>One-line comments and comments containing {@code <pre>} are left unchanged.
+ * <p>One-line comments are left unchanged, and so are comments containing {@code <pre>} or a code, literal or snippet
+ * tag that runs over several lines: their lines are code, where blank lines and spaces matter.
  */
 final class TailorbirdJavadoc {
 
     private static final Pattern LINE_PREFIX = Pattern.compile("^\\s*\\*(?!/) ?");
     private static final Pattern TAG = Pattern.compile("^@(\\w+)(.*)$");
+    private static final Pattern CODE_TAG = Pattern.compile("\\{@(?:code|literal|snippet)\\b");
     private static final Pattern NAMED_TAG = Pattern.compile("^@(param|throws|exception)\\s+(\\S+)\\s+(.*)$");
 
     private TailorbirdJavadoc() {}
 
     /** Returns the JavaDoc comment {@code text} (from {@code /**} to {@code *}{@code /}) laid out by {@code rules}. */
     static String format(String text, String lineSeparator, TailorbirdRules rules) {
-        if (!text.startsWith("/**") || !text.endsWith("*/") || text.contains("<pre")) {
+        if (!text.startsWith("/**") || !text.endsWith("*/") || text.contains("<pre") || hasMultiLineCodeTag(text)) {
             return text;
         }
         String[] rawLines = text.substring(3, text.length() - 2).split("\\R", -1);
@@ -108,6 +110,26 @@ final class TailorbirdJavadoc {
         }
         sb.append(lineSeparator).append(" */");
         return sb.toString();
+    }
+
+    /** True when a code, literal or snippet inline tag doesn't close on the line it starts on. */
+    private static boolean hasMultiLineCodeTag(String text) {
+        Matcher tag = CODE_TAG.matcher(text);
+        while (tag.find()) {
+            int depth = 0;
+            for (int i = tag.start(); i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '\n' || c == '\r') {
+                    return true;
+                }
+                if (c == '{') {
+                    depth++;
+                } else if (c == '}' && --depth == 0) {
+                    break;
+                }
+            }
+        }
+        return false;
     }
 
     private static String stripPrefix(String raw) {
