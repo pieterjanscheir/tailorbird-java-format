@@ -170,7 +170,9 @@ public final class JavaCommentsHelper implements CommentsHelper {
             }
             // Preserve the original slash prefix (e.g. `///` for markdown docstrings) on wrapped lines.
             String prefix = lineCommentPrefix(line);
-            while (line.length() + column0 > maxLineLength) {
+            // Tailorbird: without wrapping.lineComments a long comment stays on its line.
+            boolean wrap = rules == null || rules.wrapLineComments();
+            while (wrap && line.length() + column0 > maxLineLength) {
                 int idx = maxLineLength - column0;
                 // only break on whitespace characters, and ignore the leading `// `
                 while (idx >= prefix.length() && !CharMatcher.whitespace().matches(line.charAt(idx))) {

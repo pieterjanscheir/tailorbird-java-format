@@ -17,3 +17,7 @@ formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuation.java
 formatter-testdata google tailorbird-testdata/TrailingCommentContinuation.java #53
 formatter-testdata palantir tailorbird-testdata/TrailingCommentContinuationGoogle.java #53
 formatter-testdata google tailorbird-testdata/TrailingCommentContinuationGoogle.java #53
+formatter-testdata palantir tailorbird-testdata/LineCommentsNotWrapped.java #53
+formatter-testdata google tailorbird-testdata/LineCommentsNotWrapped.java #53
+formatter-testdata palantir tailorbird-testdata/LineCommentsNotWrappedSecondRun.java #53
+formatter-testdata google tailorbird-testdata/LineCommentsNotWrappedSecondRun.java #53
