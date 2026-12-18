@@ -239,6 +239,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-closingparenonownline"><code>closingParenOnOwnLine</code></a></td><td><code>true</code></td><td><code>)</code> on its own line when parameters or arguments wrap one per line. When false, <code>)</code> stays on the last line and a lambda passed as the last argument stays on the call's line: <code>execute(account, () -&gt; {</code>. <a href="#wrapping">Example</a>.</td></tr>
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>A try with several resources puts each one on its own line, with <code>(</code> and <code>)</code> on their own lines.</td></tr>
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
+    <tr><td><a href="#rule-elsecatchfinallyonownline"><code>elseCatchFinallyOnOwnLine</code></a></td><td><code>false</code></td><td>When true, <code>else</code>, <code>catch</code> and <code>finally</code> start their own line after a block&#39;s <code>}</code>. When false, they follow the brace: <code>} else {</code>.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>A <code>//</code> comment right below a trailing <code>//</code> comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.</td></tr>
@@ -274,6 +275,7 @@ arrayInitializerBraceSpaces: true
 closingParenOnOwnLine: true
 tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
+elseCatchFinallyOnOwnLine: false
 wrapping:
   methodChainColumnLimit: 80
   keepStringConcatLineBreaks: true
@@ -678,6 +680,67 @@ class Orders {
     int check(int x) {
         if(x &lt; 0) return 0;
         return x;
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-elsecatchfinallyonownline">
+<h4><code>elseCatchFinallyOnOwnLine</code></h4>
+<p>When true, an <code>else</code>, <code>catch</code> or <code>finally</code> that follows a block starts its own line, under the block&#39;s <code>}</code>. When false it follows the brace on the same line. A blank line typed between the <code>}</code> and the keyword is removed either way.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void load(Path path) {
+        if (Files.exists(path)) {
+            read(path);
+        } else {
+            create(path);
+        }
+        try {
+            open(path);
+        } catch (IOException e) {
+            report(e);
+        } finally {
+            close();
+        }
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">elseCatchFinallyOnOwnLine: false</div><pre><code>class Example {
+
+    void load(Path path) {
+        if(Files.exists(path)) {
+            read(path);
+        } else {
+            create(path);
+        }
+        try {
+            open(path);
+        } catch(IOException e) {
+            report(e);
+        } finally {
+            close();
+        }
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">elseCatchFinallyOnOwnLine: true</div><pre><code>class Example {
+
+    void load(Path path) {
+        if(Files.exists(path)) {
+            read(path);
+        }
+        else {
+            create(path);
+        }
+        try {
+            open(path);
+        }
+        catch(IOException e) {
+            report(e);
+        }
+        finally {
+            close();
+        }
     }
 
 }</code></pre></div>

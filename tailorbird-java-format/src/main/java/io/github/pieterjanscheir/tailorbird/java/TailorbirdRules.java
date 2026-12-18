@@ -51,6 +51,7 @@ public final class TailorbirdRules {
     private final boolean closingParenOnOwnLine;
     private final boolean tryResourcesOnOwnLines;
     private final boolean bodyWithoutBracesOnOwnLine;
+    private final boolean elseCatchFinallyOnOwnLine;
     private final boolean keepTypedBlankLines;
     private final boolean blankLinesAroundClassBody;
     private final boolean blankLinesBetweenFields;
@@ -84,6 +85,7 @@ public final class TailorbirdRules {
         this.closingParenOnOwnLine = b.closingParenOnOwnLine;
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
         this.bodyWithoutBracesOnOwnLine = b.bodyWithoutBracesOnOwnLine;
+        this.elseCatchFinallyOnOwnLine = b.elseCatchFinallyOnOwnLine;
         this.keepTypedBlankLines = b.keepTypedBlankLines;
         this.blankLinesAroundClassBody = b.blankLinesAroundClassBody;
         this.blankLinesBetweenFields = b.blankLinesBetweenFields;
@@ -141,6 +143,7 @@ public final class TailorbirdRules {
                 .closingParenOnOwnLine(false)
                 .tryResourcesOnOwnLines(false)
                 .bodyWithoutBracesOnOwnLine(false)
+                .elseCatchFinallyOnOwnLine(false)
                 .keepTypedBlankLines(true)
                 .blankLinesAroundClassBody(false)
                 .blankLinesBetweenFields(false)
@@ -258,6 +261,11 @@ public final class TailorbirdRules {
     /** The body of an if, for or while without braces always goes on its own line. */
     public boolean bodyWithoutBracesOnOwnLine() {
         return bodyWithoutBracesOnOwnLine;
+    }
+
+    /** An else, catch or finally after a block's closing brace starts its own line, instead of following the brace. */
+    public boolean elseCatchFinallyOnOwnLine() {
+        return elseCatchFinallyOnOwnLine;
     }
 
     /** Keep blank lines typed in code and between members; when false they are removed. */
@@ -384,6 +392,7 @@ public final class TailorbirdRules {
                 && closingParenOnOwnLine == o.closingParenOnOwnLine
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
                 && bodyWithoutBracesOnOwnLine == o.bodyWithoutBracesOnOwnLine
+                && elseCatchFinallyOnOwnLine == o.elseCatchFinallyOnOwnLine
                 && keepTypedBlankLines == o.keepTypedBlankLines
                 && blankLinesAroundClassBody == o.blankLinesAroundClassBody
                 && blankLinesBetweenFields == o.blankLinesBetweenFields
@@ -420,6 +429,7 @@ public final class TailorbirdRules {
                 closingParenOnOwnLine,
                 tryResourcesOnOwnLines,
                 bodyWithoutBracesOnOwnLine,
+                elseCatchFinallyOnOwnLine,
                 keepTypedBlankLines,
                 blankLinesAroundClassBody,
                 blankLinesBetweenFields,
@@ -461,6 +471,7 @@ public final class TailorbirdRules {
         private boolean closingParenOnOwnLine = true;
         private boolean tryResourcesOnOwnLines = true;
         private boolean bodyWithoutBracesOnOwnLine = true;
+        private boolean elseCatchFinallyOnOwnLine = false;
         private boolean keepTypedBlankLines = false;
         private boolean blankLinesAroundClassBody = true;
         private boolean blankLinesBetweenFields = false;
@@ -556,6 +567,11 @@ public final class TailorbirdRules {
 
         public Builder bodyWithoutBracesOnOwnLine(boolean value) {
             this.bodyWithoutBracesOnOwnLine = value;
+            return this;
+        }
+
+        public Builder elseCatchFinallyOnOwnLine(boolean value) {
+            this.elseCatchFinallyOnOwnLine = value;
             return this;
         }
 

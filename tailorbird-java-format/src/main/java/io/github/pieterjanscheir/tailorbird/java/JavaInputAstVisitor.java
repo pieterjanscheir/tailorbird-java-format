@@ -1220,7 +1220,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         for (int i = 0; i < expressionsN; i++) {
             if (!first) {
                 if (followingBlock) {
-                    builder.space();
+                    clauseKeywordAfterBlock();
                 } else {
                     builder.forcedBreak();
                 }
@@ -1246,7 +1246,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         }
         if (node.getElseStatement() != null) {
             if (followingBlock) {
-                builder.space();
+                clauseKeywordAfterBlock();
             } else {
                 builder.forcedBreak();
             }
@@ -2135,7 +2135,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             visitCatchClause(catchClause, AllowTrailingBlankLine.valueOf(trailingClauses));
         }
         if (node.getFinallyBlock() != null) {
-            builder.space();
+            clauseKeywordAfterBlock();
             token("finally");
             builder.space();
             visitBlock(
@@ -2315,6 +2315,18 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
             markForPartialFormat();
             token("}", plusTwo);
+        }
+    }
+
+    /**
+     * Tailorbird: separates a block's closing brace from the else, catch or finally after it. With
+     * {@code elseCatchFinallyOnOwnLine} the keyword starts its own line; otherwise it follows the brace.
+     */
+    private void clauseKeywordAfterBlock() {
+        if (rule(TailorbirdRules::elseCatchFinallyOnOwnLine)) {
+            builder.forcedBreak();
+        } else {
+            builder.space();
         }
     }
 
@@ -2500,7 +2512,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
     /** Helper method for {@link CatchTree}s. */
     private void visitCatchClause(CatchTree node, AllowTrailingBlankLine allowTrailingBlankLine) {
         sync(node);
-        builder.space();
+        clauseKeywordAfterBlock();
         token("catch");
         spaceAfterControlKeyword();
         token("(");

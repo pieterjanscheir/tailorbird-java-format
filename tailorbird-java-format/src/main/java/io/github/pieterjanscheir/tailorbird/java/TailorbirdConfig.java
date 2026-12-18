@@ -56,6 +56,7 @@ import javax.annotation.Nullable;
  * closingParenOnOwnLine: true
  * tryResourcesOnOwnLines: true
  * bodyWithoutBracesOnOwnLine: true
+ * elseCatchFinallyOnOwnLine: false
  * wrapping:
  *   methodChainColumnLimit: 80
  *   keepStringConcatLineBreaks: true
@@ -115,6 +116,7 @@ public final class TailorbirdConfig {
                     .put("closingParenOnOwnLine", (b, v) -> b.closingParenOnOwnLine(v.bool()))
                     .put("tryResourcesOnOwnLines", (b, v) -> b.tryResourcesOnOwnLines(v.bool()))
                     .put("bodyWithoutBracesOnOwnLine", (b, v) -> b.bodyWithoutBracesOnOwnLine(v.bool()))
+                    .put("elseCatchFinallyOnOwnLine", (b, v) -> b.elseCatchFinallyOnOwnLine(v.bool()))
                     .put("blankLines.keepTyped", (b, v) -> b.keepTypedBlankLines(v.bool()))
                     .put("blankLines.aroundClassBody", (b, v) -> b.blankLinesAroundClassBody(v.bool()))
                     .put("blankLines.betweenFields", (b, v) -> b.blankLinesBetweenFields(v.bool()))
