@@ -34,6 +34,7 @@ That example is Palantir's style with 2-space indentation, which upstream [can't
 `preset: palantir` is tested against every upstream test case. Gradle, Spotless and IntelliJ all read the same file,
 and the command line takes `--config tailorbird.yml`. An unknown setting or a wrong type stops formatting with a
 message that names it. See [all settings](https://pieterjanscheir.github.io/tailorbird-java-format/#settings).
+Editors can complete and check the file with its [JSON schema](https://pieterjanscheir.github.io/tailorbird-java-format/#editor).
 
 ## The default style
 

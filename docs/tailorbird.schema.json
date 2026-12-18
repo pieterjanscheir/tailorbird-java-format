@@ -1,0 +1,324 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pieterjanscheir.github.io/tailorbird-java-format/tailorbird.schema.json",
+  "title": "tailorbird.yml",
+  "description": "Settings of tailorbird-java-format. Every setting is optional; a setting that is left out keeps the value of the preset. The defaults listed here are those of the tailorbird preset.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "preset": {
+      "description": "The starting point for every other setting: tailorbird, palantir or google.",
+      "enum": [
+        "tailorbird",
+        "palantir",
+        "google"
+      ],
+      "default": "tailorbird"
+    },
+    "lineLength": {
+      "description": "Maximum line length. At least 40.",
+      "type": "integer",
+      "minimum": 40,
+      "default": 120
+    },
+    "indent": {
+      "description": "Spaces per block indent.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 4
+    },
+    "continuationIndent": {
+      "description": "Spaces a wrapped line is indented by, relative to the line it continues. Upstream uses 8.",
+      "type": "integer",
+      "minimum": 1,
+      "default": 4
+    },
+    "indentWithTabs": {
+      "description": "Indent with tabs instead of spaces, one tab per indent.",
+      "type": "boolean",
+      "default": false
+    },
+    "spaceAfterControlKeyword": {
+      "description": "if (x) when true, if(x) when false. Also for, while, switch, try, catch and synchronized.",
+      "type": "boolean",
+      "default": false
+    },
+    "spaceAfterCast": {
+      "description": "(int) x when true, (int)x when false.",
+      "type": "boolean",
+      "default": true
+    },
+    "spaceBeforeArrayInitializerBrace": {
+      "description": "When true, new int[] {1, 2}. When false, new int[]{1, 2}.",
+      "type": "boolean",
+      "default": true
+    },
+    "spaceAfterCommaInTypeArguments": {
+      "description": "When true, a space follows each comma between type arguments and type parameters: Map<K, V>. When false: Map<K,V>.",
+      "type": "boolean",
+      "default": true
+    },
+    "spaceAroundAmpersandInTypeBounds": {
+      "description": "When true, spaces surround the & between type bounds: <T extends A & B>. When false: <T extends A&B>.",
+      "type": "boolean",
+      "default": true
+    },
+    "arrayInitializerBraceSpaces": {
+      "description": "{ 1, 2 } when true, {1, 2} when false.",
+      "type": "boolean",
+      "default": true
+    },
+    "closingParenOnOwnLine": {
+      "description": ") on its own line when parameters or arguments wrap one per line. When false, ) stays on the last line and a lambda passed as the last argument stays on the call's line: execute(account, () -> {.",
+      "type": "boolean",
+      "default": true
+    },
+    "tryResourcesOnOwnLines": {
+      "description": "A try with several resources puts each one on its own line, with ( and ) on their own lines.",
+      "type": "boolean",
+      "default": true
+    },
+    "bodyWithoutBracesOnOwnLine": {
+      "description": "The body of an if, for or while without braces always goes on its own line. When false, if (x) return; may stay on one line.",
+      "type": "boolean",
+      "default": true
+    },
+    "elseCatchFinallyOnOwnLine": {
+      "description": "When true, else, catch and finally start their own line after a block's }. When false, they follow the brace: } else {.",
+      "type": "boolean",
+      "default": false
+    },
+    "whileOnOwnLine": {
+      "description": "When true, the while of a do-while loop starts its own line after the loop's }. When false, it follows the brace: } while (x);.",
+      "type": "boolean",
+      "default": false
+    },
+    "openingBraceOnOwnLine": {
+      "description": "When true, the { of a type, method or statement block starts its own line. When false, it ends the line of the declaration or statement.",
+      "type": "boolean",
+      "default": false
+    },
+    "indentSwitchCases": {
+      "description": "The case labels of a switch are indented from the switch. When false, they line up with it.",
+      "type": "boolean",
+      "default": true
+    },
+    "enumConstantsOnOwnLines": {
+      "description": "Each enum constant on its own line. When false, constants share a line while they fit.",
+      "type": "boolean",
+      "default": true
+    },
+    "wrapping": {
+      "description": "Where lines break when code does not fit on one line.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "methodChainColumnLimit": {
+          "description": "A method chain stays on one line only if its last . comes before this column.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 80
+        },
+        "keepStringConcatLineBreaks": {
+          "description": "A string concatenation that wraps keeps your line breaks at its +, so a second run gives the same layout.",
+          "type": "boolean",
+          "default": true
+        },
+        "trailingCommentContinuation": {
+          "description": "A // comment right below a trailing // comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.",
+          "type": "boolean",
+          "default": true
+        },
+        "caseGuardOnCaseLine": {
+          "description": "A case's when guard stays on the case's line while it fits.",
+          "type": "boolean",
+          "default": true
+        },
+        "extendsImplementsOnOwnLines": {
+          "description": "When true, the extends, implements and permits clauses of a type each start their own line.",
+          "type": "boolean",
+          "default": false
+        },
+        "throwsOnOwnLine": {
+          "description": "When true, the throws clause of a method or constructor starts its own line.",
+          "type": "boolean",
+          "default": false
+        },
+        "binaryOperatorAtLineEnd": {
+          "description": "When true, a binary expression that wraps breaks after its operators, so they end the line. When false, each continuation line starts with its operator.",
+          "type": "boolean",
+          "default": false
+        },
+        "ternaryOperatorAtLineEnd": {
+          "description": "When true, a conditional expression that wraps breaks after ? and :, so they end the line. When false, each continuation line starts with one.",
+          "type": "boolean",
+          "default": false
+        },
+        "lineComments": {
+          "description": "When true, a // comment longer than the line length is wrapped onto the next lines. When false, it stays on one line.",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "blankLines": {
+      "description": "Where blank lines go and which typed ones are kept.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keepTyped": {
+          "description": "Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines.",
+          "type": "boolean",
+          "default": false
+        },
+        "maxKept": {
+          "description": "With keepTyped, how many blank lines in a row are kept; more are reduced to this number.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "aroundClassBody": {
+          "description": "One blank line after a class header and before the class's closing brace.",
+          "type": "boolean",
+          "default": true
+        },
+        "betweenFields": {
+          "description": "A blank line around each field, like around methods. When false, fields are listed without blank lines, also when they have JavaDoc.",
+          "type": "boolean",
+          "default": false
+        },
+        "aroundFieldsWithJavadoc": {
+          "description": "A blank line around each field that has JavaDoc, as upstream does, even when betweenFields is false.",
+          "type": "boolean",
+          "default": false
+        },
+        "aroundInterfaceMethods": {
+          "description": "A blank line around each method of an interface or annotation type.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "imports": {
+      "description": "How imports are grouped and ordered.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "groups": {
+          "description": "Import groups, in order. Each entry is a package prefix (java, com.example), static for all static imports, or \"*\" for everything else. An import goes in the group with the longest matching prefix; imports that match nothing go last.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "default": [
+            "static",
+            "java",
+            "javax",
+            "org",
+            "com",
+            "*"
+          ]
+        },
+        "blankLineBetweenGroups": {
+          "description": "A blank line between import groups.",
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "javadoc": {
+      "description": "How JavaDoc comments are laid out.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Apply the JavaDoc settings below, except javadoc.wrap. When false, JavaDoc is left exactly as written.",
+          "type": "boolean",
+          "default": true
+        },
+        "removeBlankLinesInDescription": {
+          "description": "Remove blank lines inside the description. When false, paragraph breaks are kept (one blank line each).",
+          "type": "boolean",
+          "default": true
+        },
+        "blankLineAfterDescription": {
+          "description": "One blank line between the description and the first tag.",
+          "type": "boolean",
+          "default": true
+        },
+        "blankLineAfterParams": {
+          "description": "One blank line after the block of @param tags, when more tags follow.",
+          "type": "boolean",
+          "default": true
+        },
+        "blankLineAfterReturn": {
+          "description": "One blank line after @return, when more tags follow.",
+          "type": "boolean",
+          "default": true
+        },
+        "singleSpaceAfterTagName": {
+          "description": "Exactly one space between a @param or @throws name and its description.",
+          "type": "boolean",
+          "default": true
+        },
+        "wrap": {
+          "description": "Re-wrap JavaDoc text at the line length. <pre> blocks are never wrapped.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "annotations": {
+      "description": "Where annotations go.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "description": "Where field annotations go: vertical, inline or keep.",
+          "enum": [
+            "vertical",
+            "inline",
+            "keep"
+          ],
+          "default": "vertical"
+        },
+        "parameters": {
+          "description": "Where method and constructor parameter annotations go: vertical, inline or keep.",
+          "enum": [
+            "vertical",
+            "inline",
+            "keep"
+          ],
+          "default": "inline"
+        }
+      }
+    },
+    "formatterTags": {
+      "description": "Regions the formatter leaves as written.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "description": "Leave code between // @formatter:off and // @formatter:on as written.",
+          "type": "boolean",
+          "default": false
+        },
+        "off": {
+          "description": "The text in a comment that starts such a region.",
+          "type": "string",
+          "minLength": 1,
+          "default": "@formatter:off"
+        },
+        "on": {
+          "description": "The text in a comment that ends it.",
+          "type": "string",
+          "minLength": 1,
+          "default": "@formatter:on"
+        }
+      }
+    }
+  }
+}

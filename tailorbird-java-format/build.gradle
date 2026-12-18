@@ -70,6 +70,8 @@ tasks.named("test") {
     // Run all classes and tests in parallel
     // https://junit.org/junit5/docs/current/user-guide/#writing-tests-parallel-execution
     systemProperty 'junit.jupiter.execution.parallel.mode.default', 'concurrent'
+    // Tailorbird: TailorbirdConfigSchemaTest reads the settings schema from the docs.
+    inputs.file(rootProject.file('docs/tailorbird.schema.json')).withPropertyName('settingsSchema')
 }
 
 // Tailorbird: `./gradlew :tailorbird-java-format:test -PtestJdk=25` runs the tests on another JDK from gradle/jdks, so

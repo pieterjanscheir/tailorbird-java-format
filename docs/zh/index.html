@@ -45,6 +45,7 @@
       <li><a href="#configure">配置文件</a></li>
       <li><a href="#presets">预设</a></li>
       <li><a href="#command-line">命令行</a></li>
+      <li><a href="#editor">编辑器支持</a></li>
       <li><a href="#settings">全部配置项</a></li>
       <li><a href="#reference">规则参考</a></li>
     </ul>
@@ -223,6 +224,13 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
   <li><strong>IntelliJ</strong> 每次格式化时都会读取该文件，因此修改会在下一次 <em>Reformat Code</em> 时生效。添加该文件后，请运行一次 <code>./gradlew idea</code> 或重新加载 Gradle 项目。</li>
   <li><strong>原生格式化器：</strong>native-image 格式化器无法读取配置文件。请保持 <code>palantir.native.formatter</code> 关闭。</li>
 </ul>
+
+<h3 id="editor">编辑器中的补全与检查</h3>
+<p>一份 <a href="../tailorbird.schema.json">JSON schema</a> 描述了每个配置项、它的类型、允许的取值以及在 <code>tailorbird</code> 预设中的默认值。有了它，编辑器会在你输入时补全配置项名称、显示说明，并标出未知的配置项或错误的取值。</p>
+<p>在安装了 <a href="https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml">YAML 扩展</a>的 VS Code 中，以及其他使用 yaml-language-server 的编辑器中，把下面这行注释放在 <code>tailorbird.yml</code> 的第一行：</p>
+<pre><code># yaml-language-server: $schema=https://pieterjanscheir.github.io/tailorbird-java-format/tailorbird.schema.json</code></pre>
+<p>在 IntelliJ IDEA 中，在 <em>Settings &gt; Languages &amp; Frameworks &gt; Schemas and DTDs &gt; JSON Schema Mappings</em> 下添加同一个 URL，并把它映射到文件 <code>tailorbird.yml</code>。</p>
+<p>该 schema 按分组描述配置项，与<a href="#settings">下面的示例</a>一致。格式化器仍是最终的检查：它每次运行都会读取该文件。</p>
 
 <h3 id="settings">全部配置项</h3>
 <p>默认值即 Tailorbird 自身的风格。每个配置项都链接到展示其效果的示例。</p>
@@ -2378,6 +2386,7 @@ String result = TextEdit.apply(source, edits);</code></pre>
 <ol>
   <li>在 <code>tailorbird-java-format/src/test/resources/io/github/pieterjanscheir/tailorbird/java/tailorbird-testdata/</code> 中添加一对 <code>YourRule.input</code> 和 <code>YourRule.output</code> 文件，<code>TailorbirdIntegrationTest</code> 会自动识别它们。</li>
   <li>把该配置项（连同默认值）添加到 <code>TailorbirdRules</code>，并加入 <code>TailorbirdConfig</code> 中的映射表，这样 <code>tailorbird.yml</code> 就能设置它。</li>
+  <li>把该配置项连同类型、默认值和说明添加到 <code>docs/tailorbird.schema.json</code>。只要 schema 与 <code>TailorbirdConfig</code> 不一致，<code>TailorbirdConfigSchemaTest</code> 就会失败。</li>
   <li>修改格式化器（通常在 <code>JavaInputAstVisitor.java</code> 中），并用 <code>rule(TailorbirdRules::yourSetting)</code> 进行控制，以免影响上游风格及其测试。</li>
   <li>如需测试非默认值，请在输入和输出文件旁添加 <code>YourRule.yml</code>；<code>TailorbirdIntegrationTest</code> 会将其应用到该测试用例。</li>
   <li>运行测试。<code>./gradlew test -Drecreate=true</code> 会重新生成预期输出，因此请仔细检查由此产生的 diff。</li>
