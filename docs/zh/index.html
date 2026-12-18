@@ -1665,7 +1665,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-javadoc-wrap">
 <h4><code>javadoc.wrap</code></h4>
-<p>按行长度重新折行 JavaDoc 文本：过长的行会被拆开，过短的行会被合并。<code>&lt;pre&gt;</code> 中的文本永远不会被折行。它在其他 <code>javadoc</code> 配置项之前运行，空行仍由那些配置项决定；在 <code>removeBlankLinesInDescription: true</code> 时，第二个段落会以 <code>&lt;p&gt;</code> 开头并紧接在下一行。此配置项独立生效，即使 <code>javadoc.enabled</code> 为 false 也一样。</p>
+<p>按行长度重新折行 JavaDoc 文本：过长的行会被拆开，过短的行会被合并。<code>&lt;pre&gt;</code> 中的文本永远不会被折行，在 <code>&lt;pre&gt;</code> 之外包含跨多行的 <code>{@code}</code>、<code>{@literal}</code> 或 <code>{@snippet}</code> 标签的 JavaDoc 会原样保留。它在其他 <code>javadoc</code> 配置项之前运行，空行仍由那些配置项决定；在 <code>removeBlankLinesInDescription: true</code> 时，第二个段落会以 <code>&lt;p&gt;</code> 开头并紧接在下一行。此配置项独立生效，即使 <code>javadoc.enabled</code> 为 false 也一样。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>false</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
 <p class="note">这是上游的 JavaDoc 格式化器，Palantir 插件没有提供它。它默认关闭，因为它会改写人工编写的文本。</p>
 <details><summary>输入</summary><pre><code>class Example {

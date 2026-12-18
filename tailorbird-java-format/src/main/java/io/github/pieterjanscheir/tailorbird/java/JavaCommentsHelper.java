@@ -30,6 +30,8 @@ import javax.annotation.Nullable;
 /** {@code JavaCommentsHelper} extends {@link CommentsHelper} to rewrite Java comments. */
 public final class JavaCommentsHelper implements CommentsHelper {
 
+    private static final Pattern PRE_BLOCK = Pattern.compile("(?s)<pre\\b.*?</pre>");
+
     private final String lineSeparator;
     private final JavaFormatterOptions options;
 
@@ -62,7 +64,17 @@ public final class JavaCommentsHelper implements CommentsHelper {
         String text = tok.getOriginalText();
         // Tailorbird: the JavaDoc lexer reads the original text, so a comment whose delimiters are Unicode escapes
         // (the closing star written as an escape, say) can't be lexed; leave it as written instead of failing the file.
-        if (javadocFormatter != null && tok.isJavadocComment() && text.startsWith("/**") && text.endsWith("*/")) {
+        // Under javadoc.wrap a comment with a code, literal or snippet tag that runs over several lines is left as
+        // written too: wrapping would join its lines of code as if they were text. Inside <pre> the lines are kept, so
+        // a tag there doesn't count.
+        boolean codeLines = rules != null
+                && rules.javadocWrap()
+                && TailorbirdJavadoc.hasMultiLineCodeTag(PRE_BLOCK.matcher(text).replaceAll(""));
+        if (javadocFormatter != null
+                && tok.isJavadocComment()
+                && text.startsWith("/**")
+                && text.endsWith("*/")
+                && !codeLines) {
             text = javadocFormatter.formatJavadoc(text, column0);
         }
         if (rules != null && rules.javadocLayout() && tok.isJavadocComment()) {
