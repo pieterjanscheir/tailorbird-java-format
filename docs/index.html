@@ -241,6 +241,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>A try with several resources puts each one on its own line, with <code>(</code> and <code>)</code> on their own lines.</td></tr>
     <tr><td><a href="#rule-bodywithoutbracesonownline"><code>bodyWithoutBracesOnOwnLine</code></a></td><td><code>true</code></td><td>The body of an <code>if</code>, <code>for</code> or <code>while</code> without braces always goes on its own line. When false, <code>if (x) return;</code> may stay on one line. <a href="#blocks">Example</a>.</td></tr>
     <tr><td><a href="#rule-elsecatchfinallyonownline"><code>elseCatchFinallyOnOwnLine</code></a></td><td><code>false</code></td><td>When true, <code>else</code>, <code>catch</code> and <code>finally</code> start their own line after a block&#39;s <code>}</code>. When false, they follow the brace: <code>} else {</code>.</td></tr>
+    <tr><td><a href="#rule-whileonownline"><code>whileOnOwnLine</code></a></td><td><code>false</code></td><td>When true, the <code>while</code> of a do-while loop starts its own line after the loop&#39;s <code>}</code>. When false, it follows the brace: <code>} while (x);</code>.</td></tr>
     <tr><td><a href="#rule-indentswitchcases"><code>indentSwitchCases</code></a></td><td><code>true</code></td><td>The <code>case</code> labels of a switch are indented from the <code>switch</code>. When false, they line up with it.</td></tr>
     <tr><td><a href="#rule-enumconstantsonownlines"><code>enumConstantsOnOwnLines</code></a></td><td><code>true</code></td><td>Each enum constant on its own line. When false, constants share a line while they fit.</td></tr>
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>A method chain stays on one line only if its last <code>.</code> comes before this column.</td></tr>
@@ -282,6 +283,7 @@ closingParenOnOwnLine: true
 tryResourcesOnOwnLines: true
 bodyWithoutBracesOnOwnLine: true
 elseCatchFinallyOnOwnLine: false
+whileOnOwnLine: false
 indentSwitchCases: true
 enumConstantsOnOwnLines: true
 wrapping:
@@ -779,6 +781,38 @@ class Orders {
         finally {
             close();
         }
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-whileonownline">
+<h4><code>whileOnOwnLine</code></h4>
+<p>When true, the <code>while</code> that ends a do-while loop starts its own line, under the <code>}</code> of the loop&#39;s block. When false, it stays on the line of the brace. A plain <code>while</code> loop is not affected.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void run() {
+        do {
+            step();
+        } while (more());
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">whileOnOwnLine: false</div><pre><code>class Example {
+
+    void run() {
+        do {
+            step();
+        } while(more());
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">whileOnOwnLine: true</div><pre><code>class Example {
+
+    void run() {
+        do {
+            step();
+        }
+        while(more());
     }
 
 }</code></pre></div>

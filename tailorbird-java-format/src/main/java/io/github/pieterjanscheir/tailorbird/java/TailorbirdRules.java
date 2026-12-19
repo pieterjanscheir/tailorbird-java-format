@@ -54,6 +54,7 @@ public final class TailorbirdRules {
     private final boolean tryResourcesOnOwnLines;
     private final boolean bodyWithoutBracesOnOwnLine;
     private final boolean elseCatchFinallyOnOwnLine;
+    private final boolean whileOnOwnLine;
     private final boolean indentSwitchCases;
     private final boolean enumConstantsOnOwnLines;
     private final boolean keepTypedBlankLines;
@@ -93,6 +94,7 @@ public final class TailorbirdRules {
         this.tryResourcesOnOwnLines = b.tryResourcesOnOwnLines;
         this.bodyWithoutBracesOnOwnLine = b.bodyWithoutBracesOnOwnLine;
         this.elseCatchFinallyOnOwnLine = b.elseCatchFinallyOnOwnLine;
+        this.whileOnOwnLine = b.whileOnOwnLine;
         this.indentSwitchCases = b.indentSwitchCases;
         this.enumConstantsOnOwnLines = b.enumConstantsOnOwnLines;
         this.keepTypedBlankLines = b.keepTypedBlankLines;
@@ -156,6 +158,7 @@ public final class TailorbirdRules {
                 .tryResourcesOnOwnLines(false)
                 .bodyWithoutBracesOnOwnLine(false)
                 .elseCatchFinallyOnOwnLine(false)
+                .whileOnOwnLine(false)
                 .indentSwitchCases(true)
                 .enumConstantsOnOwnLines(true)
                 .keepTypedBlankLines(true)
@@ -294,6 +297,14 @@ public final class TailorbirdRules {
     /** An else, catch or finally after a block's closing brace starts its own line, instead of following the brace. */
     public boolean elseCatchFinallyOnOwnLine() {
         return elseCatchFinallyOnOwnLine;
+    }
+
+    /**
+     * Whether the {@code while} of a do-while loop starts its own line after the loop's closing brace, instead of
+     * following the brace: {@code } while (x);}.
+     */
+    public boolean whileOnOwnLine() {
+        return whileOnOwnLine;
     }
 
     /** The case labels of a switch are indented from the switch; when false they line up with it. */
@@ -448,6 +459,7 @@ public final class TailorbirdRules {
                 && tryResourcesOnOwnLines == o.tryResourcesOnOwnLines
                 && bodyWithoutBracesOnOwnLine == o.bodyWithoutBracesOnOwnLine
                 && elseCatchFinallyOnOwnLine == o.elseCatchFinallyOnOwnLine
+                && whileOnOwnLine == o.whileOnOwnLine
                 && indentSwitchCases == o.indentSwitchCases
                 && enumConstantsOnOwnLines == o.enumConstantsOnOwnLines
                 && keepTypedBlankLines == o.keepTypedBlankLines
@@ -490,6 +502,7 @@ public final class TailorbirdRules {
                 tryResourcesOnOwnLines,
                 bodyWithoutBracesOnOwnLine,
                 elseCatchFinallyOnOwnLine,
+                whileOnOwnLine,
                 indentSwitchCases,
                 enumConstantsOnOwnLines,
                 keepTypedBlankLines,
@@ -537,6 +550,7 @@ public final class TailorbirdRules {
         private boolean tryResourcesOnOwnLines = true;
         private boolean bodyWithoutBracesOnOwnLine = true;
         private boolean elseCatchFinallyOnOwnLine = false;
+        private boolean whileOnOwnLine = false;
         private boolean indentSwitchCases = true;
         private boolean enumConstantsOnOwnLines = true;
         private boolean keepTypedBlankLines = false;
@@ -645,6 +659,11 @@ public final class TailorbirdRules {
 
         public Builder elseCatchFinallyOnOwnLine(boolean value) {
             this.elseCatchFinallyOnOwnLine = value;
+            return this;
+        }
+
+        public Builder whileOnOwnLine(boolean value) {
+            this.whileOnOwnLine = value;
             return this;
         }
 

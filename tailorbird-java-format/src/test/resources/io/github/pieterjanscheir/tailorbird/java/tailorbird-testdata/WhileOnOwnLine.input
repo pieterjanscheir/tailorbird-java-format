@@ -1,0 +1,22 @@
+class WhileOnOwnLine {
+    void run(boolean more) {
+        do {
+            step();
+        } while (more);
+        do {
+            step();
+        } // trailing
+        while (more);
+        do {
+            do {
+                step();
+            } while (inner());
+        }
+        while (more);
+        do step(); while (more);
+        do {} while (more);
+        while (more) {
+            step();
+        }
+    }
+}
