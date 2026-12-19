@@ -373,8 +373,10 @@ public final class JavaInput extends Input {
             Tok tok = toks.get(i);
             int end = i;
             if (tok.isSlashSlashComment() && followsCodeOnItsLine(toks, i)) {
-                // newline, optional spaces, then a // comment at the same column
-                for (int j = end + 1; j < toks.size() && toks.get(j).isNewline(); ) {
+                // optional spaces typed after the comment, newline, optional spaces, then a // comment at the same
+                // column
+                for (int j = afterSpaces(toks, end + 1);
+                        j < toks.size() && toks.get(j).isNewline(); ) {
                     int next = j + 1;
                     if (next < toks.size() && isSpaces(toks.get(next))) {
                         next++;
@@ -383,7 +385,7 @@ public final class JavaInput extends Input {
                             && toks.get(next).isSlashSlashComment()
                             && toks.get(next).getColumn() == tok.getColumn()) {
                         end = next;
-                        j = next + 1;
+                        j = afterSpaces(toks, next + 1);
                     } else {
                         break;
                     }
@@ -413,6 +415,11 @@ public final class JavaInput extends Input {
         return result.build();
     }
 
+    /** The index after the spaces tok at {@code i}, or {@code i} when the tok there isn't spaces. */
+    private static int afterSpaces(List<Tok> toks, int i) {
+        return i < toks.size() && isSpaces(toks.get(i)) ? i + 1 : i;
+    }
+
     /** Whether the tok at {@code i} has something other than whitespace before it on its line. */
     private static boolean followsCodeOnItsLine(List<Tok> toks, int i) {
         for (int j = i - 1; j >= 0; j--) {
@@ -436,7 +443,7 @@ public final class JavaInput extends Input {
     /** Lex the input and build the list of toks. */
     @SuppressWarnings("for-rollout:NullAway")
     private ImmutableList<Tok> buildToks(String text) throws FormatterException {
-        ImmutableList<Tok> toks = buildToks(text, ImmutableSet.of());
+        ImmutableList<Tok> toks = buildToks(text, ImmutableSet.of(), trailingCommentContinuation);
         if (trailingCommentContinuation) {
             toks = mergeTrailingCommentContinuations(toks);
         }
@@ -454,6 +461,17 @@ public final class JavaInput extends Input {
      */
     @SuppressWarnings("for-rollout:NullAway")
     static ImmutableList<Tok> buildToks(String text, ImmutableSet<TokenKind> stopTokens) throws FormatterException {
+        return buildToks(text, stopTokens, false);
+    }
+
+    /**
+     * As {@link #buildToks(String, ImmutableSet)}. Tailorbird: with {@code lineCommentsWithoutTrailingSpaces},
+     * whitespace typed after a {@code //} comment is a tok of its own instead of the end of the comment.
+     */
+    @SuppressWarnings("for-rollout:NullAway")
+    static ImmutableList<Tok> buildToks(
+            String text, ImmutableSet<TokenKind> stopTokens, boolean lineCommentsWithoutTrailingSpaces)
+            throws FormatterException {
         stopTokens = ImmutableSet.<TokenKind>builder()
                 .addAll(stopTokens)
                 .add(TokenKind.EOF)
@@ -493,6 +511,7 @@ public final class JavaInput extends Input {
             final boolean isToken; // Is this tok a token?
             final boolean isNumbered; // Is this tok numbered? (tokens and comments)
             String extraNewline = null; // Extra newline at end?
+            String trailingSpaces = null; // Tailorbird: whitespace at the end of a // comment, as its own tok.
             List<String> strings = new ArrayList<>();
             if (Character.isWhitespace(tokText0)) {
                 isToken = false;
@@ -521,6 +540,17 @@ public final class JavaInput extends Input {
                     extraNewline = Newlines.getLineEnding(originalTokText);
                     tokText = tokText.substring(0, tokText.length() - extraNewline.length());
                     originalTokText = originalTokText.substring(0, originalTokText.length() - extraNewline.length());
+                }
+                // Tailorbird: whitespace typed after a // comment is not part of the comment. As part of it, it
+                // counted in the comment's width, so the code before the comment could wrap for spaces that the
+                // output doesn't have, and the next run laid it out differently (#53).
+                if (lineCommentsWithoutTrailingSpaces && tokText.startsWith("//")) {
+                    String trimmed = CharMatcher.whitespace().trimTrailingFrom(originalTokText);
+                    if (!trimmed.equals(originalTokText)) {
+                        trailingSpaces = originalTokText.substring(trimmed.length());
+                        tokText = trimmed;
+                        originalTokText = trimmed;
+                    }
                 }
                 isToken = false;
                 isNumbered = true;
@@ -558,6 +588,11 @@ public final class JavaInput extends Input {
                     charI += str.length();
                     columnI = updateColumn(columnI, originalTokText);
                 }
+            }
+            if (trailingSpaces != null) {
+                toks.add(new Tok(-1, trailingSpaces, trailingSpaces, charI, columnI, false, null));
+                charI += trailingSpaces.length();
+                columnI = updateColumn(columnI, trailingSpaces);
             }
             if (extraNewline != null) {
                 toks.add(new Tok(-1, extraNewline, extraNewline, charI, columnI, false, null));
