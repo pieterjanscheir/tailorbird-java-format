@@ -1,0 +1,61 @@
+package example;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+@Retention(RetentionPolicy.RUNTIME) @Target({ElementType.TYPE, ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER, ElementType.TYPE_USE})
+@interface Marker { String value() default ""; int[] numbers() default {1, 2, 3}; Class<?>[] types() default {}; }
+
+@Marker(value = "a long value for the annotation that makes the line long", numbers = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, types = {String.class, Integer.class})
+public sealed interface RecordsAndPatterns<T extends Comparable<? super T>> permits RecordsAndPatterns.Leaf, RecordsAndPatterns.Node, RecordsAndPatterns.Empty {
+
+    record Leaf<T extends Comparable<? super T>>(@Marker T value) implements RecordsAndPatterns<T> {
+        public Leaf { if (value == null) throw new NullPointerException("value"); }
+        public Leaf(T value, int ignored) { this(value); }
+        static <T extends Comparable<? super T>> Leaf<T> of(T value) { return new Leaf<>(value); }
+    }
+
+    record Node<T extends Comparable<? super T>>(RecordsAndPatterns<T> left, @Marker("v") T value, RecordsAndPatterns<T> right, Map<String, List<? extends Number>> metadata) implements RecordsAndPatterns<T> {}
+
+    record Empty<T extends Comparable<? super T>>() implements RecordsAndPatterns<T> {}
+
+    default int size() {
+        return switch (this) {
+            case Leaf<T> leaf -> 1;
+            case Node<T>(RecordsAndPatterns<T> left, T value, RecordsAndPatterns<T> right, Map<String, List<? extends Number>> metadata) when metadata.isEmpty() && left.size() > 100000 && right.size() > 100000 -> left.size() + 1 + right.size();
+            case Node<T>(var left, var value, var right, var metadata) -> left.size() + right.size() + 1 + metadata.size();
+            case Empty<T> empty -> 0;
+        };
+    }
+
+    default Optional<T> find(T wanted) {
+        if (this instanceof Leaf<T>(T value) && value.compareTo(wanted) == 0) return Optional.of(value);
+        if (!(this instanceof Node<T> node)) return Optional.empty();
+        return node.left().find(wanted).or(() -> node.value().compareTo(wanted) == 0 ? Optional.of(node.value()) : node.right().find(wanted));
+    }
+
+    static <A extends Comparable<? super A>, B extends Comparable<? super B>, C> Function<RecordsAndPatterns<A>, List<C>> mapper(BiFunction<? super A, ? super Integer, ? extends B> first, Function<? super B, ? extends C> second) throws IllegalArgumentException {
+        return tree -> Stream.of(tree).filter(t -> t instanceof Leaf<A>).map(t -> (Leaf<A>) t).map(leaf -> first.apply(leaf.value(), tree.size())).map(second).collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    @SafeVarargs
+    static <T extends Comparable<? super T>> RecordsAndPatterns<T> build(final @Marker T first, @Marker("rest") final T... rest) {
+        RecordsAndPatterns<T> tree = new Leaf<>(first);
+        for (var item : rest) tree = new Node<>(tree, item, new Empty<>(), Map.of());
+        var list = new ArrayList<@Marker String>();
+        java.util.function.Supplier<List<String>[]> arrays = List[]::new;
+        Object o = (@Marker Object) list;
+        int[] @Marker [] grid = new int @Marker [2] @Marker [3];
+        return list.isEmpty() ? tree : tree;
+    }
+}
