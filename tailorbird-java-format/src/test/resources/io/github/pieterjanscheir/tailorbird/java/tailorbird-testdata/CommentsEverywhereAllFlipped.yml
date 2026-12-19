@@ -1,0 +1,34 @@
+elseCatchFinallyOnOwnLine: true
+enumConstantsOnOwnLines: false
+spaceAfterCast: false
+indentSwitchCases: false
+whileOnOwnLine: true
+openingBraceOnOwnLine: true
+spaceBeforeArrayInitializerBrace: false
+spaceAfterCommaInTypeArguments: false
+spaceAroundAmpersandInTypeBounds: false
+spaceAfterControlKeyword: true
+arrayInitializerBraceSpaces: false
+closingParenOnOwnLine: false
+tryResourcesOnOwnLines: false
+bodyWithoutBracesOnOwnLine: false
+blankLines:
+  keepTyped: true
+  maxKept: 3
+  aroundClassBody: false
+  betweenFields: true
+  aroundInterfaceMethods: true
+wrapping:
+  extendsImplementsOnOwnLines: true
+  throwsOnOwnLine: true
+  binaryOperatorAtLineEnd: true
+  ternaryOperatorAtLineEnd: true
+  lineComments: false
+  caseGuardOnCaseLine: false
+javadoc:
+  wrap: true
+annotations:
+  fields: keep
+  parameters: keep
+formatterTags:
+  enabled: true

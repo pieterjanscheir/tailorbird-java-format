@@ -1,0 +1,92 @@
+package example;
+
+/**
+ * Summary sentence that is fairly long and goes on for a while so that it will need wrapping when the line length is small enough.
+ * <p>Second paragraph with {@code inline code} and a {@link java.util.List#of(Object) link with a label} and {@literal <b>}.
+ *
+ * {@code
+ *   int x = 1;
+ *     if (x > 0) { x++; }
+ * }
+ *
+ * <pre>
+ *   +---+
+ *   | a |   keep    this
+ *   +---+
+ * </pre>
+ *
+ * <pre>{@code
+ * Map<String, List<Integer>> m = new HashMap<>();
+ *     m.put("a", List.of(1, 2));
+ * }</pre>
+ *
+ * {@snippet lang="java" :
+ *   // @highlight substring="println"
+ *   System.out.println("Hello");   // @replace regex='"(.*)"' replacement="..."
+ * }
+ *
+ * <ul>
+ *   <li>First item that is long enough to need wrapping when the line is short, with words and more words.
+ *   <li>Second item
+ *     <ul><li>nested</li></ul>
+ * </ul>
+ *
+ * <table>
+ *   <tr><td>a</td><td>b</td></tr>
+ * </table>
+ * @param <T> the type parameter, described at such length that the description continues on a following line
+ * @author somebody
+ * @see java.util.Map
+ * @deprecated use something else {@code
+ *   multi
+ *   line }
+ */
+class JavadocShapesWrapped<T> {
+
+    /** One line. */
+    int a;
+    /**
+     * Unclosed {@code tag that
+     * never ends
+     */
+    int b;
+
+    /**
+     * Braces {@code if (a) { b(); } else { c(); }} inline and {@code
+     * { nested { deeper } }
+     * } after.
+     * @return nothing {@literal
+     *   literal   text
+     * }
+     * @throws IllegalStateException when {@link
+     *     java.util.List} breaks
+     */
+    int c() {
+        return 0;
+    }
+
+    /** Leading blank lines, trailing spaces. */
+    int d;
+
+    /** @param x only a tag */
+    void e(int x) {}
+
+    /** {@inheritDoc} */
+    void f() {}
+
+    /*
+     * A plain block comment, not Javadoc, with a long line that goes on and on and on and on and on and on and on and on and on.
+     */
+    int g;
+    /**
+     * Misaligned stars
+     * and text {@code a
+     *   b}
+     */
+    int h;
+    // A long line comment that goes on and on and on and on
+    // and on and on and on and on and on and on and on and
+    // on and on and on.
+    int i; // a trailing comment
+
+}

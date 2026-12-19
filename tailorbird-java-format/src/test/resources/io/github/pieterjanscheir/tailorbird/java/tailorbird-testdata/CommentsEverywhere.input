@@ -1,0 +1,126 @@
+package example;
+
+import java.io.IOException;
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+@SuppressWarnings("all") // trailing on annotation
+public abstract class CommentsEverywhere<T extends Comparable<T> /* bound */ & Serializable, U> /* before extends */ extends Base<T, U> // after extends
+        /* before implements */ implements Runnable, /* between */ Serializable /* before brace */ {
+
+    @Deprecated /* between annotations */ @SuppressWarnings("x") private final Map<String, /* in type args */ List<T>> map = null; // trailing field
+
+    int[] values = /* before init */ { 1, /* inside */ 2, 3 // last
+    };
+
+    int[][] grid = new int[][] /* before brace */ { { 1 }, { 2 } };
+
+    void branches(int a, int b) /* before throws */ throws IOException, /* between throws */ IllegalStateException /* after throws */ {
+        if (a > b) /* after if paren */ {
+            a++;
+        } /* before else */ else /* after else */ if (a < b) {
+            b++;
+        } // trailing before else
+        else {
+            a--;
+        }
+        try /* after try */ {
+            run();
+        } /* before catch */ catch (RuntimeException /* in catch */ e) /* after catch paren */ {
+            throw e;
+        } // trailing before finally
+        finally /* after finally */ {
+            a = 0;
+        }
+        do /* after do */ {
+            a++;
+        } /* before while */ while /* after while */ (a < 10); // trailing do-while
+        do {
+            b++;
+        } // comment line before while
+        while (b < 10);
+        while (a > 0) /* before brace */ {
+            a--;
+        }
+        for (int i = 0; /* cond */ i < a; i++ /* update */) /* before brace */ {
+            b += i;
+        }
+        synchronized (this) /* sync */ {
+            b++;
+        }
+        switch (a) /* before switch brace */ {
+            case 1: // after case label
+                b = 1;
+                break;
+            /* before case */ case 2: {
+                b = 2;
+                break;
+            }
+            default: /* after default */
+                b = 3;
+        }
+        String s = switch (b) {
+            case 1 /* before arrow */ -> /* after arrow */ "one";
+            case 2 -> { // block comment
+                yield "two";
+            }
+            default -> "many";
+        };
+        Object o = s;
+        if (o instanceof String str /* before when-like && */ && str.length() > a) {
+            a = 1;
+        }
+        String t = switch (o) {
+            case String str /* before when */ when /* after when */ str.isEmpty() -> "empty";
+            case Integer i when i > 100000000 && i < 200000000 || i == 300000000 || i == 400000000 || i == 500000000 -> "big";
+            default -> "other";
+        };
+    }
+
+    int expressions(int a, int b, Object o) {
+        int c = a /* before plus */ + /* after plus */ b // trailing after operand
+                - a * b /* before star */ * a;
+        int d = a > b /* before question */ ? /* after question */ a /* before colon */ : /* after colon */ b;
+        int e = a > b // trailing before question
+                ? a // trailing before colon
+                : b;
+        long f = (long) /* after cast */ a + (int) -b + (int) +b + (int) ~b + (long) (a + b) + ((Integer) o).intValue();
+        boolean g = !(a > b) && -a < - -b && +a > + +b && a-- - --b > a++ + ++b;
+        String text = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" /* c1 */ + /* c2 */ "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" // c3
+                + "cccccccccccccccccccccccccccccccccccccccccccccc" + a + "dddddddddddddddddddddddddddddddddddd";
+        List<Map<String, List<? extends Comparable<? super T>>>> nested = null;
+        Map<String, /* c */ Integer> m = Map.<String, /* c */ Integer>of();
+        return this /* before dot */ . /* after dot */ helper(a) // trailing in chain
+                .other(b) /* between calls */ .last(c, d, e) + (int) f + (g ? 1 : 0) + text.length();
+    }
+
+    <A extends Comparable<A> & Serializable, /* c */ B extends List<? super A> /* c */ & /* c */ Runnable> void generic(A a, B b) {}
+
+    sealed interface Shape /* c */ permits Circle, /* c */ Square {}
+
+    record Circle() implements Shape {}
+
+    record Square() implements Shape {}
+
+    enum Color /* before brace */ { RED, /* after red */ GREEN // after green
+        , BLUE /* before semicolon */ ; /* after semicolon */
+        void m() {}
+    }
+
+    record Point(int x, /* c */ int y) /* before implements */ implements Serializable /* before brace */ {
+        Point /* compact */ {
+            x = 0;
+        }
+    }
+
+    Runnable r = () /* before arrow */ -> /* after arrow */ {
+        run();
+    };
+
+    abstract CommentsEverywhere<T, U> helper(int a);
+
+    abstract CommentsEverywhere<T, U> other(int a);
+
+    abstract int last(int a, int b, int c);
+}
