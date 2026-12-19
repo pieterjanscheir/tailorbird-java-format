@@ -2066,9 +2066,11 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         scan(skipParen(expression), null);
         token(")");
         builder.space();
-        tokenBreakTrailingComment("{", plusTwo);
+        // Tailorbird: without indentSwitchCases the case labels line up with the switch.
+        Indent caseIndent = tailorbird() && !rule(TailorbirdRules::indentSwitchCases) ? ZERO : plusTwo;
+        tokenBreakTrailingComment("{", caseIndent);
         builder.blankLineWanted(BlankLineWanted.NO);
-        builder.open(plusTwo);
+        builder.open(caseIndent);
         boolean afterFirstToken = false;
         for (CaseTree caseTree : cases) {
             if (afterFirstToken) {
