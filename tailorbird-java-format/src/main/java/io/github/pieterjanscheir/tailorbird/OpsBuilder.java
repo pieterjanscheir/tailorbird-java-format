@@ -336,9 +336,14 @@ public final class OpsBuilder {
 
     /** Tailorbird: whether a comment sits right before or right after the next token. */
     public boolean commentAroundNextToken() {
+        return commentBeforeNextToken() || commentAfterNextToken();
+    }
+
+    /** Tailorbird: whether a comment sits between the next token and the one after it. */
+    public boolean commentAfterNextToken() {
         ImmutableList<? extends Input.Token> tokens = input.getTokens();
-        if (commentBeforeNextToken()) {
-            return true;
+        if (tokenI >= tokens.size()) {
+            return false;
         }
         return tokens.get(tokenI).getToksAfter().stream().anyMatch(Tok::isComment)
                 || (tokenI + 1 < tokens.size()

@@ -1053,7 +1053,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.close();
             builder.close();
         }
-        beforeOpeningBrace(node.getMembers().isEmpty());
+        beforeOpeningBrace(node.getMembers().isEmpty() && !commentInsideBraces());
         tokenBreakTrailingComment("{", plusTwo);
         ArrayList<VariableTree> enumConstants = new ArrayList<>();
         ArrayList<Tree> members = new ArrayList<>();
@@ -1778,7 +1778,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (node.getBody() == null) {
             token(";");
         } else {
-            beforeOpeningBrace(node.getBody().getStatements().isEmpty(), minusFour);
+            beforeOpeningBrace(node.getBody().getStatements().isEmpty() && !commentInsideBraces(), minusFour);
             builder.token("{", Token.RealOrImaginary.REAL, plusTwo, Optional.of(plusTwo));
         }
         builder.close();
@@ -2193,7 +2193,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         boolean trailingClauses = !node.getCatches().isEmpty() || node.getFinallyBlock() != null;
         boolean emptyBody = !trailingClauses && node.getBlock().getStatements().isEmpty();
         if (node.getResources().isEmpty()) {
-            beforeOpeningBrace(emptyBody);
+            beforeOpeningBrace(emptyBody && !commentInsideBraces());
         } else {
             spaceAfterControlKeyword();
         }
@@ -2244,7 +2244,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
             token(")");
             builder.close();
-            beforeOpeningBrace(emptyBody);
+            beforeOpeningBrace(emptyBody && !commentInsideBraces());
         }
         visitBlock(
                 node.getBlock(),
@@ -2405,7 +2405,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (node.isStatic()) {
             token("static");
             beforeOpeningBrace(
-                    collapseEmptyOrNot.isYes() && node.getStatements().isEmpty());
+                    collapseEmptyOrNot.isYes() && node.getStatements().isEmpty() && !commentInsideBraces());
         }
         if (collapseEmptyOrNot.isYes() && node.getStatements().isEmpty()) {
             if (builder.peekToken().equals(Optional.of(";"))) {
@@ -2437,6 +2437,15 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             markForPartialFormat();
             token("}", plusTwo);
         }
+    }
+
+    /**
+     * Tailorbird: whether the body whose opening brace is the next token starts with a comment. A body without
+     * statements or members that holds a comment isn't printed as {@code {}}, so it isn't an empty body for
+     * {@link #beforeOpeningBrace(boolean)}.
+     */
+    protected final boolean commentInsideBraces() {
+        return builder.peekToken().equals(Optional.of("{")) && builder.commentAfterNextToken();
     }
 
     /**
@@ -2521,7 +2530,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         switch (node.getKind()) {
             case BLOCK:
                 beforeOpeningBrace(collapseEmptyOrNot.isYes()
-                        && ((BlockTree) node).getStatements().isEmpty());
+                        && ((BlockTree) node).getStatements().isEmpty()
+                        && !commentInsideBraces());
                 visitBlock((BlockTree) node, collapseEmptyOrNot, allowLeadingBlank, allowTrailingBlank);
                 break;
             default:
@@ -2878,7 +2888,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         token("module");
         builder.space();
         scan(node.getName(), null);
-        beforeOpeningBrace(node.getDirectives().isEmpty());
+        beforeOpeningBrace(node.getDirectives().isEmpty() && !commentInsideBraces());
         if (node.getDirectives().isEmpty()) {
             tokenBreakTrailingComment("{", plusTwo);
             builder.blankLineWanted(BlankLineWanted.NO);
@@ -4161,7 +4171,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             Anonymous anonymous) {
         if (bodyDeclarations.isEmpty()) {
             if (braces.isYes()) {
-                builder.space();
+                beforeOpeningBrace(anonymous == Anonymous.YES || !commentInsideBraces());
                 tokenBreakTrailingComment("{", plusTwo);
                 builder.blankLineWanted(BlankLineWanted.NO);
                 builder.open(ZERO);
