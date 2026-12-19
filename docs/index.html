@@ -45,6 +45,7 @@
       <li><a href="#configure">Settings file</a></li>
       <li><a href="#presets">Presets</a></li>
       <li><a href="#command-line">Command line</a></li>
+      <li><a href="#editor">Editor support</a></li>
       <li><a href="#settings">All settings</a></li>
       <li><a href="#reference">Rules reference</a></li>
     </ul>
@@ -223,6 +224,13 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
   <li><strong>IntelliJ</strong> reads the file each time it formats, so edits apply on the next <em>Reformat Code</em>. Run <code>./gradlew idea</code> or reload the Gradle project once after adding the file.</li>
   <li><strong>Native formatter:</strong> the native-image formatter can't read a settings file. Leave <code>palantir.native.formatter</code> off.</li>
 </ul>
+
+<h3 id="editor">Completion and checks in your editor</h3>
+<p>A <a href="tailorbird.schema.json">JSON schema</a> describes every setting, its type, its allowed values and its default in the <code>tailorbird</code> preset. With it, an editor completes setting names, shows their description and marks an unknown setting or a wrong value while you type.</p>
+<p>In VS Code with the <a href="https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml">YAML extension</a>, and in other editors that use yaml-language-server, put this comment on the first line of <code>tailorbird.yml</code>:</p>
+<pre><code># yaml-language-server: $schema=https://pieterjanscheir.github.io/tailorbird-java-format/tailorbird.schema.json</code></pre>
+<p>In IntelliJ IDEA, add the same URL under <em>Settings &gt; Languages &amp; Frameworks &gt; Schemas and DTDs &gt; JSON Schema Mappings</em> and map it to the file <code>tailorbird.yml</code>.</p>
+<p>The schema describes the settings in their sections, as in the <a href="#settings">example below</a>. The formatter remains the final check: it reads the file on every run.</p>
 
 <h3 id="settings">All settings</h3>
 <p>The defaults are Tailorbird's own style. Each setting links to examples of what it changes.</p>
@@ -2378,6 +2386,7 @@ String result = TextEdit.apply(source, edits);</code></pre>
 <ol>
   <li>Add a <code>YourRule.input</code> and <code>YourRule.output</code> pair to <code>tailorbird-java-format/src/test/resources/io/github/pieterjanscheir/tailorbird/java/tailorbird-testdata/</code>. <code>TailorbirdIntegrationTest</code> picks them up.</li>
   <li>Add the setting to <code>TailorbirdRules</code> (with its default) and to the table in <code>TailorbirdConfig</code>, so <code>tailorbird.yml</code> can set it.</li>
+  <li>Add the setting to <code>docs/tailorbird.schema.json</code>, with its type, default and a description. <code>TailorbirdConfigSchemaTest</code> fails while the schema and <code>TailorbirdConfig</code> differ.</li>
   <li>Change the formatter, usually in <code>JavaInputAstVisitor.java</code>, behind <code>rule(TailorbirdRules::yourSetting)</code>, so upstream styles and their tests are unaffected.</li>
   <li>To test the non-default value, add a <code>YourRule.yml</code> next to the input and output files; <code>TailorbirdIntegrationTest</code> applies it to that test case.</li>
   <li>Run the tests. <code>./gradlew test -Drecreate=true</code> regenerates the expected outputs, so review that diff carefully.</li>
