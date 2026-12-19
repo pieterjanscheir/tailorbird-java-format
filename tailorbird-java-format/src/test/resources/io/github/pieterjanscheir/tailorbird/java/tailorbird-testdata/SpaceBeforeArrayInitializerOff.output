@@ -15,7 +15,7 @@ class SpaceBeforeArrayInitializerOff {
         call(new String[]{ "a", "b" }, new int[]{ 1 });
         for(int i : new int[]{ 1, 2 }) {}
         Object o = new @Nullable String @Nullable []{ "a" };
-        return new int[] /* why */{ 1 };
+        return new int[] /* why */ { 1 };
     }
 
 }

@@ -1,0 +1,4 @@
+spaceAfterCast: false
+spaceBeforeArrayInitializerBrace: false
+spaceAfterCommaInTypeArguments: false
+spaceAroundAmpersandInTypeBounds: false
