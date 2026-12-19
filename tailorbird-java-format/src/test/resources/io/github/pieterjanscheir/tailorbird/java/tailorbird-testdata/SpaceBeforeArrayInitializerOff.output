@@ -1,0 +1,21 @@
+class SpaceBeforeArrayInitializerOff {
+
+    int[] a = new int[]{ 1, 2, 3 };
+    int[] b = { 1, 2, 3 };
+    int[][] c = new int[][]{ { 1, 2 }, { 3, 4 } };
+    Object[] empty = new Object[]{};
+    String[] sized = new String[3];
+    @Ann({ 1, 2 })
+    int f;
+    String[] longOne = new String[]{
+        "first element of the array", "second element of the array", "third element of the array", "fourth"
+    };
+
+    void run() {
+        call(new String[]{ "a", "b" }, new int[]{ 1 });
+        for(int i : new int[]{ 1, 2 }) {}
+        Object o = new @Nullable String @Nullable []{ "a" };
+        return new int[] /* why */{ 1 };
+    }
+
+}
