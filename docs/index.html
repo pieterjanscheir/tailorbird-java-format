@@ -235,6 +235,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-continuationindent"><code>continuationIndent</code></a></td><td><code>4</code></td><td>Spaces a <a href="#wrapping">wrapped line</a> is indented by, relative to the line it continues. Upstream uses 8.</td></tr>
     <tr><td><a href="#rule-indentwithtabs"><code>indentWithTabs</code></a></td><td><code>false</code></td><td>Indent with tabs instead of spaces, one tab per <code>indent</code>.</td></tr>
     <tr><td><a href="#rule-spaceaftercontrolkeyword"><code>spaceAfterControlKeyword</code></a></td><td><code>false</code></td><td><code>if (x)</code> when true, <code>if(x)</code> when false. Also <code>for</code>, <code>while</code>, <code>switch</code>, <code>try</code>, <code>catch</code> and <code>synchronized</code>. <a href="#control-keywords">Example</a>.</td></tr>
+    <tr><td><a href="#rule-spaceaftercast"><code>spaceAfterCast</code></a></td><td><code>true</code></td><td><code>(int) x</code> when true, <code>(int)x</code> when false.</td></tr>
     <tr><td><a href="#rule-arrayinitializerbracespaces"><code>arrayInitializerBraceSpaces</code></a></td><td><code>true</code></td><td><code>{ 1, 2 }</code> when true, <code>{1, 2}</code> when false. <a href="#arrays">Example</a>.</td></tr>
     <tr><td><a href="#rule-closingparenonownline"><code>closingParenOnOwnLine</code></a></td><td><code>true</code></td><td><code>)</code> on its own line when parameters or arguments wrap one per line. When false, <code>)</code> stays on the last line and a lambda passed as the last argument stays on the call's line: <code>execute(account, () -&gt; {</code>. <a href="#wrapping">Example</a>.</td></tr>
     <tr><td><a href="#rule-tryresourcesonownlines"><code>tryResourcesOnOwnLines</code></a></td><td><code>true</code></td><td>A try with several resources puts each one on its own line, with <code>(</code> and <code>)</code> on their own lines.</td></tr>
@@ -273,6 +274,7 @@ indent: 4
 continuationIndent: 4
 indentWithTabs: false
 spaceAfterControlKeyword: false
+spaceAfterCast: true
 arrayInitializerBraceSpaces: true
 closingParenOnOwnLine: true
 tryResourcesOnOwnLines: true
@@ -545,6 +547,34 @@ class Orders {
                 process(value);
             }
         }
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-spaceaftercast">
+<h4><code>spaceAfterCast</code></h4>
+<p>A space between a cast&#39;s closing parenthesis and the expression it casts: <code>(int) x</code>. When false the expression follows the parenthesis directly: <code>(int)x</code>.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>true</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>true</code> · <code>google</code>: <code>true</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    int half(Object value) {
+        long total = ((Number) value).longValue();
+        return (int) (total / 2);
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">spaceAfterCast: true</div><pre><code>class Example {
+
+    int half(Object value) {
+        long total = ((Number) value).longValue();
+        return (int) (total / 2);
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">spaceAfterCast: false</div><pre><code>class Example {
+
+    int half(Object value) {
+        long total = ((Number)value).longValue();
+        return (int)(total / 2);
     }
 
 }</code></pre></div>

@@ -814,7 +814,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         token("(");
         scan(node.getType(), null);
         token(")");
-        builder.breakOp(" ");
+        // Tailorbird: without spaceAfterCast the expression follows the parenthesis directly: (int)x.
+        builder.breakOp(tailorbird() && !rule(TailorbirdRules::spaceAfterCast) ? "" : " ");
         scan(node.getExpression(), null);
         builder.close();
         return null;

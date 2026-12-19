@@ -1,0 +1,21 @@
+package example;
+
+class Casts {
+
+    int narrow(long value, Object o) {
+        int a = (int) value;
+        int b = (int)value;
+        String s = (String) o;
+        double d = (double) (a + b);
+        int negative = (int) -value;
+        Runnable r = (Runnable & java.io.Serializable) () -> {};
+        List<String> names = (List<String>) o;
+        int nested = (int) (long) (Long) o;
+        return ((Number) o).intValue() + (int) (value >>> 32);
+    }
+
+    Map<String, List<AccountPosition>> wide(Object source) {
+        Map<String, List<AccountPosition>> positions = (Map<String, List<AccountPosition>>) lookupService.findPositionsForAccount(source, defaultCurrency);
+        return positions;
+    }
+}
