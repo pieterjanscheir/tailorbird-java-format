@@ -45,6 +45,7 @@ public final class TailorbirdRules {
     private final boolean caseGuardOnCaseLine;
     private final boolean extendsImplementsOnOwnLines;
     private final boolean throwsOnOwnLine;
+    private final boolean binaryOperatorAtLineEnd;
     private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
@@ -88,6 +89,7 @@ public final class TailorbirdRules {
         this.caseGuardOnCaseLine = b.caseGuardOnCaseLine;
         this.extendsImplementsOnOwnLines = b.extendsImplementsOnOwnLines;
         this.throwsOnOwnLine = b.throwsOnOwnLine;
+        this.binaryOperatorAtLineEnd = b.binaryOperatorAtLineEnd;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
@@ -156,6 +158,7 @@ public final class TailorbirdRules {
                 .caseGuardOnCaseLine(false)
                 .extendsImplementsOnOwnLines(false)
                 .throwsOnOwnLine(false)
+                .binaryOperatorAtLineEnd(false)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -258,6 +261,14 @@ public final class TailorbirdRules {
      */
     public boolean throwsOnOwnLine() {
         return throwsOnOwnLine;
+    }
+
+    /**
+     * Whether a binary expression that wraps breaks after its operators, leaving them at the end of the line. When
+     * false, it breaks before them, so each continuation line starts with its operator.
+     */
+    public boolean binaryOperatorAtLineEnd() {
+        return binaryOperatorAtLineEnd;
     }
 
     /**
@@ -483,6 +494,7 @@ public final class TailorbirdRules {
                 && caseGuardOnCaseLine == o.caseGuardOnCaseLine
                 && extendsImplementsOnOwnLines == o.extendsImplementsOnOwnLines
                 && throwsOnOwnLine == o.throwsOnOwnLine
+                && binaryOperatorAtLineEnd == o.binaryOperatorAtLineEnd
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
@@ -529,6 +541,7 @@ public final class TailorbirdRules {
                 caseGuardOnCaseLine,
                 extendsImplementsOnOwnLines,
                 throwsOnOwnLine,
+                binaryOperatorAtLineEnd,
                 keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
@@ -580,6 +593,7 @@ public final class TailorbirdRules {
         private boolean caseGuardOnCaseLine = true;
         private boolean extendsImplementsOnOwnLines = false;
         private boolean throwsOnOwnLine = false;
+        private boolean binaryOperatorAtLineEnd = false;
         private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
@@ -842,6 +856,11 @@ public final class TailorbirdRules {
 
         public Builder throwsOnOwnLine(boolean value) {
             this.throwsOnOwnLine = value;
+            return this;
+        }
+
+        public Builder binaryOperatorAtLineEnd(boolean value) {
+            this.binaryOperatorAtLineEnd = value;
             return this;
         }
 

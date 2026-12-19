@@ -69,6 +69,7 @@ import javax.annotation.Nullable;
  *   caseGuardOnCaseLine: true
  *   extendsImplementsOnOwnLines: false
  *   throwsOnOwnLine: false
+ *   binaryOperatorAtLineEnd: false
  * blankLines:
  *   keepTyped: false
  *   maxKept: 1
@@ -120,6 +121,7 @@ public final class TailorbirdConfig {
                     .put("wrapping.caseGuardOnCaseLine", (b, v) -> b.caseGuardOnCaseLine(v.bool()))
                     .put("wrapping.extendsImplementsOnOwnLines", (b, v) -> b.extendsImplementsOnOwnLines(v.bool()))
                     .put("wrapping.throwsOnOwnLine", (b, v) -> b.throwsOnOwnLine(v.bool()))
+                    .put("wrapping.binaryOperatorAtLineEnd", (b, v) -> b.binaryOperatorAtLineEnd(v.bool()))
                     .put("indent", (b, v) -> b.indent(v.integer()))
                     .put("continuationIndent", (b, v) -> b.continuationIndent(v.integer()))
                     .put("indentWithTabs", (b, v) -> b.indentWithTabs(v.bool()))
