@@ -1,0 +1,46 @@
+class OpeningBraceOnOwnLineCommentOnly {
+    void commentOnly() {
+        // only a comment
+    }
+
+    void blockComment() { /* inline */ }
+
+    void empty() {}
+
+    void run(int a) {
+        if (a > 0) {
+            // nothing
+        } else {
+            // also nothing
+        }
+        while (a > 0) {
+            // spin
+        }
+        try {
+            // try
+        } catch (RuntimeException e) {
+            // ignore
+        } finally {
+            // done
+        }
+        for (;;) {
+            // forever
+        }
+    }
+
+    class Inner {
+        // only a comment
+    }
+
+    interface Marker {
+        // marker
+    }
+
+    enum E {
+        // none
+    }
+
+    static {
+        // static init
+    }
+}
