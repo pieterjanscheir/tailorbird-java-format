@@ -1,0 +1,35 @@
+package example;
+
+class Snippets {
+
+    /**
+     * Runs it. Example:
+     * {@snippet :
+     *   @Override
+     *   public void run() {
+     *
+     *       go();
+     *   }
+     * }
+     * @param   x the x
+     */
+    void snippet(int x) {}
+
+    /**
+     * Runs it. Example:
+     * {@code
+     * @Test
+     * void works() {
+     *
+     * }
+     * }
+     * @param   x the x
+     */
+    void code(int x) {}
+
+    /**
+     * A {@code tag} on one line, and {@literal another}, are text.
+     * @param   x the x
+     */
+    void oneLine(int x) {}
+}

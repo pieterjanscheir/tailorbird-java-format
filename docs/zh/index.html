@@ -1328,7 +1328,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-javadoc-enabled">
 <h4><code>javadoc.enabled</code></h4>
-<p>应用下面的 <code>javadoc</code> 配置项（<code>javadoc.wrap</code> 除外）。为 false 时，JavaDoc 会原样保留。单行 JavaDoc 和包含 <code>&lt;pre&gt;</code> 的 JavaDoc 永远不会被修改。</p>
+<p>应用下面的 <code>javadoc</code> 配置项（<code>javadoc.wrap</code> 除外）。为 false 时，JavaDoc 会原样保留。单行 JavaDoc 永远不会被修改；包含 <code>&lt;pre&gt;</code>，或包含跨多行的 <code>{@code}</code>、<code>{@literal}</code>、<code>{@snippet}</code> 标签的 JavaDoc 也不会被修改。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
 <details><summary>输入</summary><pre><code>class Example {
     /**
