@@ -1027,7 +1027,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.close();
             builder.close();
         }
-        builder.space();
+        beforeOpeningBrace(node.getMembers().isEmpty());
         tokenBreakTrailingComment("{", plusTwo);
         ArrayList<VariableTree> enumConstants = new ArrayList<>();
         ArrayList<Tree> members = new ArrayList<>();
@@ -1754,7 +1754,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (node.getBody() == null) {
             token(";");
         } else {
-            builder.space();
+            beforeOpeningBrace(node.getBody().getStatements().isEmpty(), minusFour);
             builder.token("{", Token.RealOrImaginary.REAL, plusTwo, Optional.of(plusTwo));
         }
         builder.close();
@@ -2096,18 +2096,23 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
     @Override
     public Void visitSwitch(SwitchTree node, Void unused) {
         sync(node);
-        visitSwitch(node.getExpression(), node.getCases());
+        visitSwitch(node.getExpression(), node.getCases(), /* statement= */ true);
         return null;
     }
 
     protected void visitSwitch(ExpressionTree expression, List<? extends CaseTree> cases) {
+        visitSwitch(expression, cases, /* statement= */ false);
+    }
+
+    private void visitSwitch(ExpressionTree expression, List<? extends CaseTree> cases, boolean statement) {
         builder.open(ZERO);
         token("switch");
         spaceAfterControlKeyword();
         token("(");
         scan(skipParen(expression), null);
         token(")");
-        builder.space();
+        // Tailorbird: a switch expression's brace stays at the end of the line, like other braces in expressions.
+        beforeOpeningBrace(!statement);
         // Tailorbird: without indentSwitchCases the case labels line up with the switch.
         Indent caseIndent = tailorbird() && !rule(TailorbirdRules::indentSwitchCases) ? ZERO : plusTwo;
         tokenBreakTrailingComment("{", caseIndent);
@@ -2139,7 +2144,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         scan(skipParen(node.getExpression()), null);
         builder.close();
         token(")");
-        builder.space();
+        beforeOpeningBrace(false);
         scan(node.getBlock(), null);
         return null;
     }
@@ -2159,8 +2164,12 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         sync(node);
         builder.open(ZERO);
         token("try");
+        // An empty try-with-resources body can collapse to "{}" if there are no trailing catch or
+        // finally blocks.
+        boolean trailingClauses = !node.getCatches().isEmpty() || node.getFinallyBlock() != null;
+        boolean emptyBody = !trailingClauses && node.getBlock().getStatements().isEmpty();
         if (node.getResources().isEmpty()) {
-            builder.space();
+            beforeOpeningBrace(emptyBody);
         } else {
             spaceAfterControlKeyword();
         }
@@ -2211,11 +2220,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
             token(")");
             builder.close();
-            builder.space();
+            beforeOpeningBrace(emptyBody);
         }
-        // An empty try-with-resources body can collapse to "{}" if there are no trailing catch or
-        // finally blocks.
-        boolean trailingClauses = !node.getCatches().isEmpty() || node.getFinallyBlock() != null;
         visitBlock(
                 node.getBlock(),
                 CollapseEmptyOrNot.valueOf(!trailingClauses),
@@ -2229,7 +2235,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (node.getFinallyBlock() != null) {
             clauseKeywordAfterBlock();
             token("finally");
-            builder.space();
+            beforeOpeningBrace(false);
             visitBlock(
                     node.getFinallyBlock(),
                     CollapseEmptyOrNot.NO,
@@ -2376,7 +2382,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         sync(node);
         if (node.isStatic()) {
             token("static");
-            builder.space();
+            beforeOpeningBrace(
+                    collapseEmptyOrNot.isYes() && node.getStatements().isEmpty());
         }
         if (collapseEmptyOrNot.isYes() && node.getStatements().isEmpty()) {
             if (builder.peekToken().equals(Optional.of(";"))) {
@@ -2407,6 +2414,24 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
             markForPartialFormat();
             token("}", plusTwo);
+        }
+    }
+
+    /**
+     * Tailorbird: separates the header of a declaration or statement from the opening brace of its body. With
+     * {@code openingBraceOnOwnLine} the brace of a body that isn't empty starts its own line; otherwise, and for an
+     * empty body, a space.
+     */
+    protected final void beforeOpeningBrace(boolean emptyBody) {
+        beforeOpeningBrace(emptyBody, ZERO);
+    }
+
+    /** As {@link #beforeOpeningBrace(boolean)}, for a brace inside a level indented by {@code -plusIndent}. */
+    protected final void beforeOpeningBrace(boolean emptyBody, Indent plusIndent) {
+        if (!emptyBody && rule(TailorbirdRules::openingBraceOnOwnLine)) {
+            builder.forcedBreak(plusIndent);
+        } else {
+            builder.space();
         }
     }
 
@@ -2444,7 +2469,8 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         sync(node);
         switch (node.getKind()) {
             case BLOCK:
-                builder.space();
+                beforeOpeningBrace(collapseEmptyOrNot.isYes()
+                        && ((BlockTree) node).getStatements().isEmpty());
                 visitBlock((BlockTree) node, collapseEmptyOrNot, allowLeadingBlank, allowTrailingBlank);
                 break;
             default:
@@ -2636,7 +2662,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         }
         builder.close();
         token(")");
-        builder.space();
+        beforeOpeningBrace(false);
         visitBlock(node.getBlock(), CollapseEmptyOrNot.NO, AllowLeadingBlankLine.YES, allowTrailingBlankLine);
     }
 
@@ -2793,7 +2819,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         token("module");
         builder.space();
         scan(node.getName(), null);
-        builder.space();
+        beforeOpeningBrace(node.getDirectives().isEmpty());
         if (node.getDirectives().isEmpty()) {
             tokenBreakTrailingComment("{", plusTwo);
             builder.blankLineWanted(BlankLineWanted.NO);
@@ -4071,7 +4097,9 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
         } else {
             if (braces.isYes()) {
-                builder.space();
+                // Tailorbird: an anonymous class's brace stays at the end of the line, like other braces in
+                // expressions.
+                beforeOpeningBrace(anonymous == Anonymous.YES);
                 tokenBreakTrailingComment("{", plusTwo);
                 builder.open(ZERO, BreakBehaviours.breakThisLevel(), LastLevelBreakability.ACCEPT_INLINE_CHAIN);
             }

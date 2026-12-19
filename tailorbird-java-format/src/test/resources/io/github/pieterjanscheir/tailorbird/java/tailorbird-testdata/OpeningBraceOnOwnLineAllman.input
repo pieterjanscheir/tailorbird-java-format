@@ -1,0 +1,121 @@
+@Deprecated
+public class OpeningBraceOnOwnLineAllman extends Base implements Runnable {
+    static {
+        init();
+    }
+    {
+        instance();
+    }
+    private int field;
+    OpeningBraceOnOwnLineAllman() {
+        super();
+    }
+    void empty() {}
+    @Override
+    public void run() throws IOException {
+        if (a) {
+            go();
+        } else if (b) {
+            stop();
+        } else {
+            wait();
+        }
+        if (a) {}
+        for (int i = 0; i < 10; i++) {
+            go();
+        }
+        for (String s : list) {
+            go();
+        }
+        while (a) {
+            go();
+        }
+        do {
+            go();
+        } while (a);
+        try {
+            go();
+        } catch (RuntimeException e) {
+            stop();
+        } finally {
+            done();
+        }
+        try (var in = open(); var out = create()) {
+            copy(in, out);
+        }
+        synchronized (this) {
+            go();
+        }
+        switch (x) {
+            case 1:
+                go();
+                break;
+            case 2: {
+                stop();
+            }
+            default:
+        }
+        switch (x) {
+            case 1 -> go();
+            case 2 -> {
+                stop();
+            }
+            default -> {}
+        }
+        int y = switch (x) {
+            case 1 -> 2;
+            default -> {
+                yield 3;
+            }
+        };
+        Runnable r = () -> {
+            go();
+        };
+        Object o = new Object() {
+            @Override
+            public String toString() {
+                return "o";
+            }
+        };
+        int[] a = {1, 2};
+        {
+            scoped();
+        }
+        label:
+        while (a) {
+            break label;
+        }
+        if (aVeryLongConditionName && anotherVeryLongConditionName && yetAnotherVeryLongConditionName && theLastConditionName) {
+            go();
+        }
+    }
+    void longParameters(String firstParameterName, String secondParameterName, String thirdParameterName, int fourth) {
+        go();
+    }
+    <T extends Comparable<T>> T generic(T value) { // why
+        return value;
+    }
+    interface Api {
+        void call();
+        default void other() {
+            call();
+        }
+    }
+    enum Color {
+        RED, GREEN;
+        void paint() {
+            go();
+        }
+    }
+    enum Empty {}
+    record Point(int x, int y) {
+        Point {
+            check(x);
+        }
+    }
+    record Bare(int x) {}
+    @interface Marker {
+        int value();
+    }
+    class EmptyClass {}
+}

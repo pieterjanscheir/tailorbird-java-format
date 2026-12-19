@@ -54,6 +54,7 @@ class TailorbirdConfigTest {
             bodyWithoutBracesOnOwnLine: false
             elseCatchFinallyOnOwnLine: true
             whileOnOwnLine: true
+            openingBraceOnOwnLine: true
             indentSwitchCases: false
             enumConstantsOnOwnLines: false
             wrapping:
@@ -102,6 +103,7 @@ class TailorbirdConfigTest {
                         .bodyWithoutBracesOnOwnLine(false)
                         .elseCatchFinallyOnOwnLine(true)
                         .whileOnOwnLine(true)
+                        .openingBraceOnOwnLine(true)
                         .indentSwitchCases(false)
                         .enumConstantsOnOwnLines(false)
                         .keepStringConcatLineBreaks(false)
@@ -128,7 +130,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(42);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(43);
     }
 
     @Test
