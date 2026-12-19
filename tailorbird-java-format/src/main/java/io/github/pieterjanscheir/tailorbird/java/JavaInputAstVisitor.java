@@ -585,8 +585,12 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.close();
         }
         if (node.getInitializers() != null) {
-            // Tailorbird: spaceBeforeArrayInitializerBrace: new int[] {1} or new int[]{1}.
-            if (node.getType() != null && (!tailorbird() || rule(TailorbirdRules::spaceBeforeArrayInitializerBrace))) {
+            // Tailorbird: spaceBeforeArrayInitializerBrace: new int[] {1} or new int[]{1}. A comment before the
+            // brace keeps its space.
+            if (node.getType() != null
+                    && (!tailorbird()
+                            || rule(TailorbirdRules::spaceBeforeArrayInitializerBrace)
+                            || builder.commentBeforeNextToken())) {
                 builder.space();
             }
             visitArrayInitializer(node.getInitializers());
@@ -822,8 +826,10 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         token("(");
         scan(node.getType(), null);
         token(")");
-        // Tailorbird: without spaceAfterCast the expression follows the parenthesis directly: (int)x.
-        builder.breakOp(tailorbird() && !rule(TailorbirdRules::spaceAfterCast) ? "" : " ");
+        // Tailorbird: without spaceAfterCast the expression follows the parenthesis directly: (int)x. A comment
+        // after the parenthesis keeps the space on both its sides.
+        boolean castSpace = !tailorbird() || rule(TailorbirdRules::spaceAfterCast) || builder.commentBeforeNextToken();
+        builder.breakOp(castSpace ? " " : "");
         scan(node.getExpression(), null);
         builder.close();
         return null;
@@ -2451,14 +2457,26 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         }
     }
 
-    /** Tailorbird: what follows a comma between type arguments or type parameters when the line doesn't break there. */
+    /**
+     * Tailorbird: what follows a comma between type arguments or type parameters when the line doesn't break there. A
+     * comment after the comma keeps the space on both its sides.
+     */
     private String typeArgumentCommaSpace() {
-        return tailorbird() && !rule(TailorbirdRules::spaceAfterCommaInTypeArguments) ? "" : " ";
+        return tailorbird()
+                        && !rule(TailorbirdRules::spaceAfterCommaInTypeArguments)
+                        && !builder.commentBeforeNextToken()
+                ? ""
+                : " ";
     }
 
-    /** Tailorbird: the {@code &} between type bounds, with or without spaces around it. */
+    /**
+     * Tailorbird: the {@code &} between type bounds, with or without spaces around it. A comment next to the
+     * {@code &} keeps the spaces.
+     */
     private void typeBoundAmpersand() {
-        if (tailorbird() && !rule(TailorbirdRules::spaceAroundAmpersandInTypeBounds)) {
+        if (tailorbird()
+                && !rule(TailorbirdRules::spaceAroundAmpersandInTypeBounds)
+                && !builder.commentAroundNextToken()) {
             builder.breakToFill("");
             token("&");
         } else {

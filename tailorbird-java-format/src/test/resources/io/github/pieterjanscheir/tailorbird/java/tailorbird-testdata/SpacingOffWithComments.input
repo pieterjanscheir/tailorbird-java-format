@@ -1,0 +1,20 @@
+package example;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+class SpacingOffWithComments<T extends Comparable<T> /* bound */ & Serializable, /* second */ U extends Runnable & /* after */ Serializable, V extends Runnable & Serializable> {
+    Map<String, /* value */ List<T>> withComment;
+    Map<String, List<T>> without;
+    int[][] grid = new int[][] /* rows */ {{1}, {2}};
+    int[] plain = new int[] {1, 2};
+
+    long run(int a, Object o) {
+        Map<String, /* c */ Integer> m = Map.<String, /* c */ Integer>of();
+        long commented = (long) /* widen */ a;
+        long trailing = (long) // widen
+                a;
+        return (long) a + ((Integer) o).intValue();
+    }
+}
