@@ -1,0 +1,3 @@
+lineLength: 60
+javadoc:
+  wrap: true

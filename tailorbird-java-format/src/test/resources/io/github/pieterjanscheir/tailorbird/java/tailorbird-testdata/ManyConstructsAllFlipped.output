@@ -1,0 +1,214 @@
+package example;
+
+import static java.util.stream.Collectors.toList;
+
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * A class with a little of everything.
+ *
+ * <pre>{@code
+ * ManyConstructsAllFlipped s = new ManyConstructsAllFlipped();
+ *   s.run();
+ * }</pre>
+ *
+ * @param <T> the type
+ */
+public final class ManyConstructsAllFlipped<T>
+    implements Comparable<ManyConstructsAllFlipped<T>>, AutoCloseable
+{
+
+
+
+    private static final String BLOCK = """
+        select *
+          from table
+         where a = 1
+        """;
+
+    @Deprecated private int a;
+
+    @SuppressWarnings("x")
+    @Deprecated
+    protected volatile long b = 1L, c = 2L;
+
+    private final Map<String,Map<Integer,List<? extends Supplier<? super T>>>> deep = Map.of();
+
+
+    public ManyConstructsAllFlipped() {}
+
+    public ManyConstructsAllFlipped(@Deprecated int a, final @SuppressWarnings("y") long b)
+    {
+        this.a = a;
+        this.b = b;
+    }
+
+    interface Visitor<R>
+    {
+        R visit(String s);
+
+        default R visitAll(List<String> all)
+        {
+            R last = null;
+            for (String s : all) last = visit(s);
+            return last;
+        }
+
+        static <R> Visitor<R> of(Function<String,R> f)
+        {
+            return f::apply;
+        }
+
+        private void helper() {}
+
+        int CONSTANT = 1;
+    }
+
+    enum Op
+        implements Function<Integer,Integer>
+    {
+        NEG {
+            @Override
+            public Integer apply(Integer x)
+            {
+                return -x;
+            }
+        },
+        @Deprecated
+        INC("inc") {
+            @Override
+            public Integer apply(Integer x)
+            {
+                return x + 1;
+            }
+        };
+
+        private final String label;
+
+        Op()
+        {
+            this(null);
+        }
+
+        Op(String label)
+        {
+            this.label = label;
+        }
+    }
+
+    @Override
+    public int compareTo(ManyConstructsAllFlipped<T> other)
+    {
+        return Comparator.<ManyConstructsAllFlipped<T>,Long>comparing(s -> s.b)
+            .thenComparing(s -> s.c, Comparator.reverseOrder())
+            .thenComparingInt(s -> s.a)
+            .compare(this, other);
+    }
+
+    List<String> lambdas(List<String> in)
+        throws IOException, IllegalArgumentException, IllegalStateException, UnsupportedOperationException
+    {
+        outer:
+        for (String s : in)
+        {
+            inner:
+            while (true)
+            {
+                if (s.isEmpty()) continue outer;
+                else if (s.length() > 3) break inner;
+                else break outer;
+            }
+        }
+
+        Runnable r = new Runnable() {
+            @Override
+            public void run()
+            {
+                System.out.println("anonymous" + a + b + c);
+            }
+        };
+        try (BufferedReader reader = new BufferedReader(new FileReader("some/very/long/path/to/a/file/name.txt"));
+            BufferedReader second = new BufferedReader(new FileReader("b")))
+        {
+            return reader.lines()
+                .filter(line -> !line.isBlank() && line.length() > 10 || line.startsWith("#") && !line.startsWith("##"))
+                .map(line -> {
+                    String t = line.trim();
+                    return t.isEmpty() ? null : t.toUpperCase();
+                })
+                .sorted()
+                .collect(toList());
+        }
+        catch (IOException | IllegalStateException e)
+        {
+            throw e;
+        }
+        finally
+        {
+            r.run();
+        }
+    }
+
+    int conditions(int x, int y, int z, boolean flag)
+    {
+        if (x > 0 && y > 0 && z > 0 && flag ||
+            x < 0 && y < 0 && z < 0 && !flag ||
+            x == 0 && y == 0 && z == 0 && flag == !flag) return 1;
+        int result = flag ?
+            x > y ? x : y :
+            y > z ? y : z > x ? z + x + y + x + y + z + x + y + z + x + y + z : x - y - z - x - y - z;
+        int[] array = new int[]{
+            1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+            30, 31, 32, 33
+        };
+        int[][] jagged = {{1, 2}, {}, {3}};
+        Object o = (Comparable<String>&java.io.Serializable)(String s) -> s.length();
+        switch (x)
+        {
+        case 1:
+        case 2:
+            y++;
+        case 3: {
+            z++;
+            break;
+        }
+        default:
+        }
+        var text = switch (y) {
+        case 1, 2, 3 -> "few";
+        case 4 -> {
+            String q = "four";
+            yield q;
+        }
+        default -> throw new IllegalStateException("Unexpected value: " + y + " while x is " + x + " and z is " + z);
+        };
+        assert x > 0 : "x must be positive but was " + x + " and that is not what anybody would have expected here";
+        for (int i = 0, j = 10; i < j && array[i] != jagged[0][0] && array[j] != jagged[2][0]; i++, j--)
+            if (i == j) break;
+        do x--;
+        while (x > 0);
+        synchronized (this)
+        {
+            return result + array.length + (o == null ? 0 : 1) + text.length();
+        }
+    }
+
+    @Override
+    public void close()
+    {
+
+
+
+        // only a comment
+
+
+
+    }
+}
