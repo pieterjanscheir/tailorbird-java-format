@@ -1,0 +1,31 @@
+package example;
+
+class Guards {
+
+    String describe(Object value) {
+        switch (value) {
+            case String s when s.isEmpty() -> {
+                log(s);
+            }
+            case String s when s.isEmpty() -> log(s);
+            case Integer i when i > 0:
+                log(i);
+                break;
+            case Integer i when i < 0: {
+                log(i);
+            }
+            case AccountPositionSnapshot snapshot when snapshot.isSettled() && snapshot.currency().equals(defaultCurrency) && !snapshot.isEmpty() -> {
+                log(snapshot);
+            }
+            default -> {}
+        }
+        return switch (value) {
+            case String s when s.length() > 3 -> {
+                String t = s.trim();
+                yield t;
+            }
+            case String s when s.length() > 1 -> s;
+            default -> "";
+        };
+    }
+}

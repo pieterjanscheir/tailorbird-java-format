@@ -246,6 +246,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-methodchaincolumnlimit"><code>wrapping.methodChainColumnLimit</code></a></td><td><code>80</code></td><td>方法链只有在最后一个 <code>.</code> 位于此列之前时才保持在一行。</td></tr>
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>需要换行的字符串拼接保留你在 <code>+</code> 处的换行，因此第二次运行得到相同的布局。</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>紧跟在行尾 <code>//</code> 注释下一行、且位于同一列的 <code>//</code> 注释视为它的延续，因此换行后的行尾注释在下一次运行时保持原位。</td></tr>
+    <tr><td><a href="#rule-wrapping-caseguardoncaseline"><code>wrapping.caseGuardOnCaseLine</code></a></td><td><code>true</code></td><td>只要放得下，case 的 <code>when</code> 守卫与 case 留在同一行。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
     <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>启用 <code>keepTyped</code> 时，最多保留多少个连续空行；超出的部分会减少到这个数量。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>在类声明头之后和类的右花括号之前各保留一个空行。</td></tr>
@@ -287,6 +288,7 @@ wrapping:
   methodChainColumnLimit: 80
   keepStringConcatLineBreaks: true
   trailingCommentContinuation: true
+  caseGuardOnCaseLine: true
 blankLines:
   keepTyped: false
   maxKept: 1
@@ -937,6 +939,47 @@ class Orders {
         // when parent is found)
         + "}");
   }
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-caseguardoncaseline">
+<h4><code>wrapping.caseGuardOnCaseLine</code></h4>
+<p>只要放得下，case 的 <code>when</code> 守卫与其 <code>case</code> 留在同一行，只有放不下时才移到下一行。上游在 case 的主体占多行（例如代码块）时，即使守卫放得下也会把它移到下一行；设为 <code>false</code> 即得到这种布局。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    void handle(Object value) {
+        switch (value) {
+            case String s when s.isEmpty() -&gt; {
+                skip();
+            }
+            default -&gt; {}
+        }
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;caseGuardOnCaseLine: true</div><pre><code>class Example {
+
+    void handle(Object value) {
+        switch(value) {
+            case String s when s.isEmpty() -&gt; {
+                skip();
+            }
+            default -&gt; {}
+        }
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;caseGuardOnCaseLine: false</div><pre><code>class Example {
+
+    void handle(Object value) {
+        switch(value) {
+            case String s
+            when s.isEmpty() -&gt; {
+                skip();
+            }
+            default -&gt; {}
+        }
+    }
+
 }</code></pre></div>
 </div></div>
 <div class="rule" id="rule-blanklines-keeptyped">
@@ -1802,6 +1845,7 @@ class Example {
   <li>数组初始化器的花括号内侧留空格：<code>{ 1, 2, 3 }</code>（<code>arrayInitializerBraceSpaces</code>）。</li>
   <li>不带花括号的 <code>if</code>、<code>for</code> 或 <code>while</code> 语句体总是另起一行（<code>bodyWithoutBracesOnOwnLine</code>）；写在一行内的代码块会被展开。</li>
   <li>包含多个资源的 try 语句：每行一个资源（<code>tryResourcesOnOwnLines</code>）。</li>
+  <li>只要放得下，case 的 <code>when</code> 守卫与 case 留在同一行（<code>wrapping.caseGuardOnCaseLine</code>）。</li>
   <li>删除代码内部的空行（<code>blankLines.keepTyped</code>）；类体在声明头之后和右花括号之前各有一个空行（<code>blankLines.aroundClassBody</code>），方法前后各有一个空行，字段之间没有空行（<code>blankLines.betweenFields</code>）。</li>
   <li>JavaDoc 的标签块之间以空行分隔，标签名后只保留一个空格（<code>javadoc</code>）；JavaDoc 从不自动换行。</li>
 </ul>

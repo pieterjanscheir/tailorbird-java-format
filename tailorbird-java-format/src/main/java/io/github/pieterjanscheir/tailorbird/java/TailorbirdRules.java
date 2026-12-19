@@ -42,6 +42,7 @@ public final class TailorbirdRules {
     private final int lineLength;
     private final int methodChainColumnLimit;
     private final boolean trailingCommentContinuation;
+    private final boolean caseGuardOnCaseLine;
     private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
@@ -80,6 +81,7 @@ public final class TailorbirdRules {
         this.lineLength = b.lineLength;
         this.methodChainColumnLimit = b.methodChainColumnLimit;
         this.trailingCommentContinuation = b.trailingCommentContinuation;
+        this.caseGuardOnCaseLine = b.caseGuardOnCaseLine;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
@@ -143,6 +145,7 @@ public final class TailorbirdRules {
         return builder.lineLength(120)
                 .keepStringConcatLineBreaks(false)
                 .trailingCommentContinuation(false)
+                .caseGuardOnCaseLine(false)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -219,6 +222,14 @@ public final class TailorbirdRules {
      */
     public boolean trailingCommentContinuation() {
         return trailingCommentContinuation;
+    }
+
+    /**
+     * A case's {@code when} guard stays on the case's line while it fits. When false, as upstream, it moves to the next
+     * line whenever the case's body takes several lines.
+     */
+    public boolean caseGuardOnCaseLine() {
+        return caseGuardOnCaseLine;
     }
 
     /**
@@ -422,6 +433,7 @@ public final class TailorbirdRules {
         return lineLength == o.lineLength
                 && methodChainColumnLimit == o.methodChainColumnLimit
                 && trailingCommentContinuation == o.trailingCommentContinuation
+                && caseGuardOnCaseLine == o.caseGuardOnCaseLine
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
@@ -463,6 +475,7 @@ public final class TailorbirdRules {
                 lineLength,
                 methodChainColumnLimit,
                 trailingCommentContinuation,
+                caseGuardOnCaseLine,
                 keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
@@ -509,6 +522,7 @@ public final class TailorbirdRules {
         private int lineLength = 120;
         private int methodChainColumnLimit = 80;
         private boolean trailingCommentContinuation = true;
+        private boolean caseGuardOnCaseLine = true;
         private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
@@ -744,6 +758,11 @@ public final class TailorbirdRules {
 
         public Builder trailingCommentContinuation(boolean value) {
             this.trailingCommentContinuation = value;
+            return this;
+        }
+
+        public Builder caseGuardOnCaseLine(boolean value) {
+            this.caseGuardOnCaseLine = value;
             return this;
         }
 
