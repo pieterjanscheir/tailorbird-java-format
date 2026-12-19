@@ -1,0 +1,9 @@
+class StringWrapLiteralBoundary {
+    void run(String actual, String expected) {
+        throw new IllegalStateException(String.format("Something has gone terribly wrong. Please file a bug: " + "https://example.com/a-project-with-a-long-name/issues/new/with/a/path/that/is/much/too/long/to/fit/on/one/line/however/it/is/wrapped" + "\n\n=== Actual: ===\n%s\n=== Expected: ===\n%s\n", actual, expected));
+    }
+
+    String boundaries() {
+        return "The first part of a sentence that goes on and on until it no longer fits on one line, see " + "chapter-one,chapter-two," + "chapter-three for the details of the parts that were typed as separate literals.";
+    }
+}

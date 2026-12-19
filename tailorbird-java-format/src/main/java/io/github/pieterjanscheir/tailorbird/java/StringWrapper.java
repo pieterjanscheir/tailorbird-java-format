@@ -114,8 +114,11 @@ public final class StringWrapper {
     /** Tailorbird: the reflow replacements, without those that would change a @formatter:off region (issue #22). */
     private static TreeRangeMap<Integer, String> reflowOutsideOffRegions(
             int columnLimit, String input, Formatter formatter) throws FormatterException {
-        TreeRangeMap<Integer, String> replacements = getReflowReplacements(columnLimit, input);
-        RangeSet<Integer> offRegions = FormatterTags.offRegions(input, formatter.rules());
+        TailorbirdRules rules = formatter.rules();
+        boolean keepLiteralBoundaries = rules != null && rules.keepStringConcatLineBreaks();
+        TreeRangeMap<Integer, String> replacements =
+                new Reflower(columnLimit, input, keepLiteralBoundaries).getReflowReplacements();
+        RangeSet<Integer> offRegions = FormatterTags.offRegions(input, rules);
         if (offRegions.isEmpty()) {
             return replacements;
         }
@@ -151,7 +154,7 @@ public final class StringWrapper {
 
     public static TreeRangeMap<Integer, String> getReflowReplacements(int columnLimit, final String input)
             throws FormatterException {
-        return new Reflower(columnLimit, input).getReflowReplacements();
+        return new Reflower(columnLimit, input, /* keepLiteralBoundaries= */ false).getReflowReplacements();
     }
 
     private static class Reflower {
@@ -161,9 +164,11 @@ public final class StringWrapper {
         private final String separator;
         private final JCTree.JCCompilationUnit unit;
         private final Position.LineMap lineMap;
+        private final boolean keepLiteralBoundaries;
 
-        Reflower(int columnLimit, String input) throws FormatterException {
+        Reflower(int columnLimit, String input, boolean keepLiteralBoundaries) throws FormatterException {
             this.columnLimit = columnLimit;
+            this.keepLiteralBoundaries = keepLiteralBoundaries;
             this.input = input;
             this.separator = Newlines.guessLineSeparator(input);
             this.unit = parse(input, /* allowStringFolding= */ false);
@@ -400,7 +405,7 @@ public final class StringWrapper {
                 int trailing = lineEnd - end;
 
                 // Get the original source text of the string literals, excluding `"` and `+`.
-                ImmutableList<String> components = stringComponents(input, unit, flat);
+                ImmutableList<String> components = stringComponents(input, unit, flat, keepLiteralBoundaries);
                 replacements.put(
                         Range.closedOpen(getStartPosition(flat.get(0)), getEndPosition(unit, getLast(flat))),
                         reflow(separator, columnLimit, trailing, components, first.get(), startColumn, fistLineCol));
@@ -417,14 +422,24 @@ public final class StringWrapper {
     /**
      * Returns the source text of the given string literal trees, excluding the leading and trailing double-quotes and
      * the `+` operator.
+     *
+     * <p>Tailorbird: the end of one literal and the start of the next are one piece when the next starts with a
+     * letter and has a place to split further on, but two pieces when it has none. So a space at the end of a literal
+     * stayed there when a literal without spaces followed, such as a URL, and moved to the start of that literal on
+     * the next run, once the first run had added an escaped line break to its end. With {@code keepLiteralBoundaries}
+     * the two are always two pieces, so both runs wrap at the same places.
      */
     private static ImmutableList<String> stringComponents(
-            String input, JCTree.JCCompilationUnit unit, List<Tree> flat) {
+            String input, JCTree.JCCompilationUnit unit, List<Tree> flat, boolean keepLiteralBoundaries) {
         ImmutableList.Builder<String> result = ImmutableList.builder();
         StringBuilder piece = new StringBuilder();
         for (Tree tree : flat) {
             // adjust for leading and trailing double quotes
             String text = input.substring(getStartPosition(tree) + 1, getEndPosition(unit, tree) - 1);
+            if (keepLiteralBoundaries && piece.length() > 0 && !startsWithSplitPoint(text)) {
+                result.add(piece.toString());
+                piece = new StringBuilder();
+            }
             int start = 0;
             for (int idx = 0; idx < text.length(); idx++) {
                 if (CharMatcher.whitespace().matches(text.charAt(idx))) {
@@ -456,6 +471,14 @@ public final class StringWrapper {
             result.add(piece.toString());
         }
         return result.build();
+    }
+
+    /** Tailorbird: whether the text of a string literal starts where the reflow can split: at whitespace or a line break. */
+    private static boolean startsWithSplitPoint(String text) {
+        return !text.isEmpty()
+                && (CharMatcher.whitespace().matches(text.charAt(0))
+                        || hasEscapedWhitespaceAt(text, 0) != -1
+                        || hasEscapedNewlineAt(text, 0) != -1);
     }
 
     static int hasEscapedWhitespaceAt(String input, int idx) {

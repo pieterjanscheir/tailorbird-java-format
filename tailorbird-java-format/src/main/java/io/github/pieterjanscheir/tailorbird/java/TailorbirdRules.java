@@ -310,7 +310,9 @@ public final class TailorbirdRules {
      * right before or right after a {@code +} being kept at that {@code +}. Upstream keeps them only when the
      * concatenation spans more than two lines, and takes a break after a {@code +} for one at the next {@code +}, so
      * a three-line concatenation that the formatter puts on two lines is laid out again differently on the next run
-     * (#54). {@code true} by default, {@code false} in the {@code palantir} and {@code google} presets.
+     * (#54). With it, a long string that is wrapped again also keeps the boundaries between its literals as places to
+     * break, so a space at the end of a literal doesn't move to the next literal on the next run. {@code true} by
+     * default, {@code false} in the {@code palantir} and {@code google} presets.
      */
     public boolean keepStringConcatLineBreaks() {
         return keepStringConcatLineBreaks;
