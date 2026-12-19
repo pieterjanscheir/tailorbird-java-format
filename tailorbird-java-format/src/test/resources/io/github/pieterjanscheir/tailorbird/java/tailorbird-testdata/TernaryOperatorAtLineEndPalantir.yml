@@ -1,0 +1,4 @@
+preset: palantir
+wrapping:
+  ternaryOperatorAtLineEnd: true
+  binaryOperatorAtLineEnd: true

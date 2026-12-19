@@ -64,6 +64,7 @@ class TailorbirdConfigTest {
               extendsImplementsOnOwnLines: true
               throwsOnOwnLine: true
               binaryOperatorAtLineEnd: true
+              ternaryOperatorAtLineEnd: true
               lineComments: false
             blankLines:
               keepTyped: true
@@ -113,6 +114,7 @@ class TailorbirdConfigTest {
                         .extendsImplementsOnOwnLines(true)
                         .throwsOnOwnLine(true)
                         .binaryOperatorAtLineEnd(true)
+                        .ternaryOperatorAtLineEnd(true)
                         .wrapLineComments(false)
                         .keepTypedBlankLines(true)
                         .maxKeptBlankLines(2)
@@ -132,7 +134,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(44);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(45);
     }
 
     @Test

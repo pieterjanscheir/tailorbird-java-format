@@ -860,16 +860,29 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         sync(node);
         builder.open(plusFour);
         scan(node.getCondition(), null);
-        builder.breakOp(" ");
-        token("?");
-        builder.space();
+        conditionalOperator("?");
         scan(node.getTrueExpression(), null);
-        builder.breakOp(" ");
-        token(":");
-        builder.space();
+        conditionalOperator(":");
         scan(node.getFalseExpression(), null);
         builder.close();
         return null;
+    }
+
+    /**
+     * Tailorbird: the {@code ?} or {@code :} of a conditional expression with the break at it. With
+     * {@code wrapping.ternaryOperatorAtLineEnd} the break comes after the operator, otherwise before it. An operator
+     * that follows a comment starts its line anyway, and stays with its operand.
+     */
+    private void conditionalOperator(String operator) {
+        if (rule(TailorbirdRules::ternaryOperatorAtLineEnd) && !builder.commentBeforeNextToken()) {
+            builder.space();
+            token(operator);
+            builder.breakOp(" ");
+        } else {
+            builder.breakOp(" ");
+            token(operator);
+            builder.space();
+        }
     }
 
     @Override

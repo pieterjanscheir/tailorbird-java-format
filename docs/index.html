@@ -253,6 +253,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-extendsimplementsonownlines"><code>wrapping.extendsImplementsOnOwnLines</code></a></td><td><code>false</code></td><td>When true, the <code>extends</code>, <code>implements</code> and <code>permits</code> clauses of a type each start their own line.</td></tr>
     <tr><td><a href="#rule-wrapping-throwsonownline"><code>wrapping.throwsOnOwnLine</code></a></td><td><code>false</code></td><td>When true, the <code>throws</code> clause of a method or constructor starts its own line.</td></tr>
     <tr><td><a href="#rule-wrapping-binaryoperatoratlineend"><code>wrapping.binaryOperatorAtLineEnd</code></a></td><td><code>false</code></td><td>When true, a binary expression that wraps breaks after its operators, so they end the line. When false, each continuation line starts with its operator.</td></tr>
+    <tr><td><a href="#rule-wrapping-ternaryoperatoratlineend"><code>wrapping.ternaryOperatorAtLineEnd</code></a></td><td><code>false</code></td><td>When true, a conditional expression that wraps breaks after <code>?</code> and <code>:</code>, so they end the line. When false, each continuation line starts with one.</td></tr>
     <tr><td><a href="#rule-wrapping-linecomments"><code>wrapping.lineComments</code></a></td><td><code>true</code></td><td>When true, a <code>//</code> comment longer than the line length is wrapped onto the next lines. When false, it stays on one line.</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines. <a href="#blank-lines">Example</a>.</td></tr>
     <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>With <code>keepTyped</code>, how many blank lines in a row are kept; more are reduced to this number.</td></tr>
@@ -302,6 +303,7 @@ wrapping:
   extendsImplementsOnOwnLines: false
   throwsOnOwnLine: false
   binaryOperatorAtLineEnd: false
+  ternaryOperatorAtLineEnd: false
   lineComments: true
 blankLines:
   keepTyped: false
@@ -1178,6 +1180,35 @@ class Orders {
             email.contains(&quot;@&quot;) &amp;&amp;
             age &gt;= MINIMUM_AGE &amp;&amp;
             age &lt;= MAXIMUM_AGE;
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-ternaryoperatoratlineend">
+<h4><code>wrapping.ternaryOperatorAtLineEnd</code></h4>
+<p>Where a conditional expression (<code>a ? b : c</code>) breaks when it doesn&#39;t fit on one line: after <code>?</code> and <code>:</code>, which then end their lines, or before them, so that each continuation line starts with one. A <code>?</code> or <code>:</code> that follows a comment stays at the start of its line. Binary operators follow <code>wrapping.binaryOperatorAtLineEnd</code>.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT ? order.customer().preferredName() + &quot; (express)&quot; : order.customer().preferredName();
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;ternaryOperatorAtLineEnd: false</div><pre><code>class Example {
+
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT
+            ? order.customer().preferredName() + &quot; (express)&quot;
+            : order.customer().preferredName();
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;ternaryOperatorAtLineEnd: true</div><pre><code>class Example {
+
+    String label(Order order) {
+        return order.isExpress() &amp;&amp; order.total() &gt; FREE_SHIPPING_LIMIT ?
+            order.customer().preferredName() + &quot; (express)&quot; :
+            order.customer().preferredName();
     }
 
 }</code></pre></div>

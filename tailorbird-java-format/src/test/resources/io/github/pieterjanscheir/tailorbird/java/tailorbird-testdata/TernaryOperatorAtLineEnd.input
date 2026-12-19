@@ -1,0 +1,13 @@
+class TernaryOperatorAtLineEnd {
+    String describe(String firstValue, String secondValue, int thirdValue) {
+        String fits = thirdValue > 0 ? firstValue : secondValue;
+        String wraps = thirdValue > 0 && firstValue != null && !firstValue.isEmpty() ? firstValue.trim().toLowerCase() : secondValue.trim().toLowerCase();
+        String nested = thirdValue > 100 ? "a value that is large enough to need a long description" : thirdValue > 10 ? "a value of a medium size" : "a small value";
+        String comment = thirdValue > 0 // why
+                ? firstValue
+                : secondValue;
+        String commentAfter = thirdValue > 0 ? // why
+                firstValue : secondValue;
+        return call(firstValue, thirdValue > 0 ? firstValue.trim().toLowerCase().strip() : secondValue.trim().toLowerCase().strip(), secondValue);
+    }
+}
