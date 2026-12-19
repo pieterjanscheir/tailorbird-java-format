@@ -1,0 +1,41 @@
+package example;
+
+import java.util.List;
+
+@SuppressWarnings("a very long annotation value that goes on and on and on and on and on and on and on and on and on and on and on")
+class LongStringsNarrow {
+    static final String URL = "https://example.com/a/very/long/path/without/any/spaces/at/all/that/cannot/be/split/anywhere/because/there/is/no/whitespace/in/it";
+    static final String SENTENCE = "The quick brown fox jumps over the lazy dog, and then the lazy dog jumps over the quick brown fox, and so on and so forth until the line ends.";
+    static final String MIXED = "See " + URL + " for the details of the things that were mentioned earlier in this very long message, " + SENTENCE.length() + " characters.";
+    static final String ESCAPES = "tab\there, newline\nthere, quote\"inside, backslash\\ and unicode éè and more words to make the line long enough to wrap twice or more.";
+    static final String NEWLINES = "first line\nsecond line that is somewhat longer\nthird line\n\nfifth after an empty line and it keeps going for a while longer than that\n";
+    static final String TRAILING_SPACES = "ends with spaces   " + "   starts with spaces and goes on for long enough that this needs to be wrapped at some point in time";
+    static final String SPLIT_BEFORE = "one part of the message that was typed on its own line and is long enough"
+            + " another part that starts with a space and was typed after the plus sign on the next line"
+            + "https://example.com/no/spaces/here/at/all/so/it/stays/together/as/one/piece/of/text";
+    static final String SPLIT_AFTER = "one part of the message that was typed on its own line and is long enough " +
+            "another part that was typed after the plus sign at the end of the line before it " +
+            "and a third.";
+    static final String EMPTY_PARTS = "" + "a" + "" + "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" + "";
+    static final String CHARS = "prefix that is long enough to need wrapping when the line length is small " + 'c' + 1 + 2L + 3.0 + true + null + " suffix that is also quite long";
+    static final String BLOCK = """
+            A text block with a line that is much longer than any line length that anybody would configure for a formatter, really.
+              indented \
+            continued
+            """ + " and a string after the text block that is long enough to be wrapped when the line length is small.";
+
+    String method(String name, int count, List<String> items) {
+        log("A message for " + name + " with " + count + " items, which is long enough that it needs to be wrapped somewhere in the middle", items);
+        String s = count > 1 ? "there are many items in the list and this message says so at some length, more than fits" : "there is one item in the list and this message says so at some length, more than fits";
+        if (name.equals("a string in a condition that is long enough to make the whole condition wrap over the line length limit") || name.isEmpty()) {
+            throw new IllegalArgumentException(String.format("Something went wrong with %s after %d attempts; please check the configuration and try again later.", name, count));
+        }
+        return s + "x".repeat(3) + "a tail that is long, with words, " + "and another literal right after it, " + name + "and one after a variable";
+    }
+
+    // @formatter:off
+    String untouched = "a string inside a formatter-off region that is far too long and must stay exactly as it was written by the author" +    "x";
+    // @formatter:on
+
+    void log(String message, Object... args) {}
+}
