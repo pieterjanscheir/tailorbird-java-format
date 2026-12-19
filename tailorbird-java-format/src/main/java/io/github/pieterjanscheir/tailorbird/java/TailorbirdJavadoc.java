@@ -113,7 +113,7 @@ final class TailorbirdJavadoc {
     }
 
     /** True when a code, literal or snippet inline tag doesn't close on the line it starts on. */
-    private static boolean hasMultiLineCodeTag(String text) {
+    static boolean hasMultiLineCodeTag(String text) {
         Matcher tag = CODE_TAG.matcher(text);
         while (tag.find()) {
             int depth = 0;
