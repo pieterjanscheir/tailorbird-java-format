@@ -1383,7 +1383,15 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.close();
             return null;
         }
+        // Tailorbird: with keepStringConcatLineBreaks a line break the input has right after a + is kept at that +,
+        // like one right before it. Upstream counts it as a break at the next +, which moves the lines of a
+        // concatenation written with its operators at the end of the line.
+        boolean breakAtOperator = rule(TailorbirdRules::keepStringConcatLineBreaks);
         for (int i = 0; i < operatorsN; i++) {
+            if (breakAtOperator) {
+                shouldEnforceNewline =
+                        builder.mostRecentTokenFollowedByNewline() || builder.nextTokenFollowedByNewline();
+            }
             FillMode nextFillMode = shouldPreserveNewlines && shouldEnforceNewline ? UNIFIED : fillMode;
             builder.breakOp(nextFillMode, " ", ZERO);
             builder.op(operators.get(i));

@@ -2,7 +2,8 @@ class StringConcatLineBreaks {
 
     void threeLines() {
         final String json = a2q(
-            "{'nonViewField':'nonViewFieldValue'," + "'view1Field':'view1FieldValue',"
+            "{'nonViewField':'nonViewFieldValue',"
+                + "'view1Field':'view1FieldValue',"
                 + "'view2Field':'view2FieldValue'}"
         );
     }

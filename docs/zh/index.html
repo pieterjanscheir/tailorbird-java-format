@@ -949,7 +949,7 @@ class Orders {
 </div></div>
 <div class="rule" id="rule-wrapping-keepstringconcatlinebreaks">
 <h4><code>wrapping.keepStringConcatLineBreaks</code></h4>
-<p>需要换行的字符串拼接会保留你在 <code>+</code> 运算符处输入的换行，其余操作数则填充到各行。上游只在拼接跨越两行以上时才保留这些换行；因此当格式化器把三行的拼接排成两行后，下一次运行会再次采用不同的布局。设为 <code>true</code> 时，<code>+</code> 处的任何换行都会保留，格式化器的输出在下一次运行时保持不变。设为 <code>false</code> 时与上游行为一致。示例使用 <code>preset: google</code>，因为在该预设下差异最明显；Tailorbird 自身的风格在其他代码上也会受到同样的影响。</p>
+<p>需要换行的字符串拼接会保留你在 <code>+</code> 运算符处输入的换行，其余操作数则填充到各行。上游只在拼接跨越两行以上时才保留这些换行，并且把输入在 <code>+</code> 之后的换行当作下一个 <code>+</code> 处的换行；因此各行会移动，下一次运行又会采用不同的布局。设为 <code>true</code> 时，紧挨在 <code>+</code> 之前或之后输入的换行都会保留在该 <code>+</code> 处，格式化器的输出在下一次运行时保持不变。设为 <code>false</code> 时与上游行为一致。示例使用 <code>preset: google</code>，因为在该预设下差异最明显；Tailorbird 自身的风格在其他代码上也会受到同样的影响。</p>
 <table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
 <details><summary>输入</summary><pre><code>class Example {
     void test() {
@@ -961,9 +961,9 @@ class Orders {
 <div class="compare">
 <div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: true<br># 第一次和第二次运行</div><pre><code>class Example {
   void test() {
-    final String json =
-        a2q("{'nonViewField':'nonViewFieldValue'," + "'view1Field':'view1FieldValue',"
-            + "'view2Field':'view2FieldValue'}");
+    final String json = a2q(&quot;{&#39;nonViewField&#39;:&#39;nonViewFieldValue&#39;,&quot;
+        + &quot;&#39;view1Field&#39;:&#39;view1FieldValue&#39;,&quot;
+        + &quot;&#39;view2Field&#39;:&#39;view2FieldValue&#39;}&quot;);
   }
 }</code></pre></div>
 <div><div class="label yaml">preset: google<br>wrapping:<br>&nbsp;&nbsp;keepStringConcatLineBreaks: false<br># 第二次运行</div><pre><code>class Example {
