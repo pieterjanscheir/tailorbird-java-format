@@ -61,6 +61,7 @@ class TailorbirdConfigTest {
             enumConstantsOnOwnLines: false
             wrapping:
               keepStringConcatLineBreaks: false
+              methodChainIgnoresTypedSpacing: false
               trailingCommentContinuation: false
               caseGuardOnCaseLine: false
               extendsImplementsOnOwnLines: true
@@ -113,6 +114,7 @@ class TailorbirdConfigTest {
                         .indentSwitchCases(false)
                         .enumConstantsOnOwnLines(false)
                         .keepStringConcatLineBreaks(false)
+                        .methodChainIgnoresTypedSpacing(false)
                         .trailingCommentContinuation(false)
                         .caseGuardOnCaseLine(false)
                         .extendsImplementsOnOwnLines(true)
@@ -138,7 +140,7 @@ class TailorbirdConfigTest {
                         .formatterOffTag("fmt:off")
                         .formatterOnTag("fmt:on")
                         .build());
-        assertThat(TailorbirdConfig.settingNames()).hasSize(47);
+        assertThat(TailorbirdConfig.settingNames()).hasSize(48);
     }
 
     @Test

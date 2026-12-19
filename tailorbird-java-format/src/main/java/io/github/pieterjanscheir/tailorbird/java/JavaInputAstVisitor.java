@@ -34,6 +34,7 @@ import static io.github.pieterjanscheir.tailorbird.java.Trees.precedence;
 import static io.github.pieterjanscheir.tailorbird.java.Trees.skipParen;
 import static java.util.stream.Collectors.toList;
 
+import com.google.common.base.CharMatcher;
 import com.google.common.base.MoreObjects;
 import com.google.common.base.Predicate;
 import com.google.common.base.Throwables;
@@ -3233,12 +3234,25 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
                 Indent tyargIndent = Indent.If.make(tyargTag, plusFour, ZERO);
                 dotExpressionArgsAndParen(e, tyargIndent, (trailingDereferences || needDot) ? plusFour : ZERO);
             }
-            length += getLength(e, getCurrentPath());
+            length += rule(TailorbirdRules::methodChainIgnoresTypedSpacing)
+                    ? lengthWithoutWhitespace(e)
+                    : getLength(e, getCurrentPath());
             needDot = true;
         }
         if (!needDot0) {
             builder.close();
         }
+    }
+
+    /**
+     * Tailorbird: the length of the node's source without its whitespace. Upstream measures the source as typed, so
+     * {@code foo}, a line break and {@code .bar()} is longer than {@code foo.bar()}, and the chain breaks at other
+     * places on the next run, when the formatter has joined them.
+     */
+    private int lengthWithoutWhitespace(Tree node) {
+        String source =
+                builder.getInput().getText().substring(getStartPosition(node), getEndPosition(node, getCurrentPath()));
+        return CharMatcher.whitespace().negate().countIn(source);
     }
 
     // avoid formattings like:
