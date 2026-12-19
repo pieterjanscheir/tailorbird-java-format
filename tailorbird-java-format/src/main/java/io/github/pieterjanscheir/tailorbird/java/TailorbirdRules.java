@@ -338,7 +338,10 @@ public final class TailorbirdRules {
         return blankLinesAroundFieldsWithJavadoc;
     }
 
-    /** A blank line around each method of an interface or annotation type. */
+    /**
+     * A blank line around each method of an interface or annotation type. A method with a body (default, static or
+     * private) always gets one, like a method in a class.
+     */
     public boolean blankLinesAroundInterfaceMethods() {
         return blankLinesAroundInterfaceMethods;
     }

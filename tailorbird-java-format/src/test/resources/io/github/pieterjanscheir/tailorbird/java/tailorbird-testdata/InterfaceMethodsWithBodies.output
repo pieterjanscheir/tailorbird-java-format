@@ -1,0 +1,29 @@
+package example;
+
+interface Repository {
+
+    String NAME = "repo";
+    void save();
+    void delete();
+
+    default void saveAll() {
+        save();
+    }
+
+    static Repository create() {
+        return null;
+    }
+
+    private void check() {}
+
+    void close();
+    void flush();
+
+}
+
+@interface Marker {
+
+    String name();
+    int order() default 0;
+
+}
