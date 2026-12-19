@@ -1,0 +1,27 @@
+class TextBlockConcat {
+    String after = """
+            text
+            """ + " and a string after the text block that is long enough to be wrapped when the line length is small. xxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyy";
+    String before = "a string before the text block that is long enough to be wrapped when the line length is small. xxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyy" + """
+            text
+            """;
+    String longLine = """
+            A text block with a line that is much longer than any line length that anybody would configure for a formatter, really.
+            """ + " and a string after the text block that is long enough to be wrapped when the line length is small. xxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyy";
+    String between = "before " + """
+            text
+            """ + name() + " and a string after the text block and a call that is long enough to be wrapped when the line length is small. xxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyy" + """
+            more
+            """;
+    void m() {
+        call("an argument that is a long string, long enough to be wrapped when the line length is small, yes really " + """
+            block
+            """ + "tail that is a long string, long enough to be wrapped when the line length is small, yes really, it is that long", 1);
+    }
+
+    String name() {
+        return "";
+    }
+
+    void call(String text, int count) {}
+}

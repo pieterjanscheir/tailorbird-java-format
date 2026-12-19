@@ -366,6 +366,26 @@ public final class StringWrapper {
             return " ".repeat(extraIndent + startParentColumn);
         }
 
+        /**
+         * Tailorbird: whether a text block of the same concatenation ends on the line where the given string starts.
+         * Such a string is left as it is: its continuation lines would be indented from the text block's closing
+         * delimiter, and the next run would lay out the text block and those lines differently.
+         */
+        private boolean startsOnTheLineWhereATextBlockEnds(Tree concatenation, Tree string) {
+            long line = lineMap.getLineNumber(getStartPosition(string));
+            for (Tree operand : flattenExpressionTree(concatenation)) {
+                if (operand == string) {
+                    return false;
+                }
+                if (operand.getKind() == Tree.Kind.STRING_LITERAL
+                        && isTextBlock(input, operand)
+                        && lineMap.getLineNumber(getEndPosition(unit, operand)) == line) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         @SuppressWarnings("for-rollout:NullAway")
         private void wrapLongStrings(TreeRangeMap<Integer, String> replacements, List<TreePath> longStringLiterals) {
             for (TreePath path : longStringLiterals) {
@@ -381,6 +401,9 @@ public final class StringWrapper {
                 // Finds the set of string literals in the concat expression that includes the one that needs
                 // to be wrapped.
                 List<Tree> flat = flatten(input, unit, path, enclosing, first);
+                if (startsOnTheLineWhereATextBlockEnds(enclosing.getLeaf(), flat.get(0))) {
+                    continue;
+                }
 
                 // ==== START pjf specific ===
                 // Walk up as long as parents are on the same line, in order to find the correct
@@ -577,15 +600,19 @@ public final class StringWrapper {
         Verify.verify(idx != -1);
 
         // walk outwards from the leaf for adjacent string literals to also reflow
+        // Tailorbird: a text block is a string literal too, but it can't be reflowed with the strings next to it:
+        // doing so broke the code and the formatter stopped with "unclosed text block".
         int startIdx = idx;
         int endIdx = idx + 1;
         while (startIdx > 0
                 && flat.get(startIdx - 1).getKind() == Tree.Kind.STRING_LITERAL
+                && !isTextBlock(input, flat.get(startIdx - 1))
                 && noComments(input, unit, flat.get(startIdx - 1), flat.get(startIdx))) {
             startIdx--;
         }
         while (endIdx < flat.size()
                 && flat.get(endIdx).getKind() == Tree.Kind.STRING_LITERAL
+                && !isTextBlock(input, flat.get(endIdx))
                 && noComments(input, unit, flat.get(endIdx - 1), flat.get(endIdx))) {
             endIdx++;
         }
@@ -615,6 +642,10 @@ public final class StringWrapper {
             }
         }
         return flat;
+    }
+
+    private static boolean isTextBlock(String input, Tree tree) {
+        return input.startsWith(TEXT_BLOCK_DELIMITER, getStartPosition(tree));
     }
 
     private static boolean noComments(String input, JCTree.JCCompilationUnit unit, Tree one, Tree two) {
