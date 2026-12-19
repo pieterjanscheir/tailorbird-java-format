@@ -48,6 +48,7 @@ import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.PeekingIterator;
+import com.google.common.collect.Range;
 import com.google.common.collect.Streams;
 import com.sun.source.tree.AnnotatedTypeTree;
 import com.sun.source.tree.AnnotationTree;
@@ -952,6 +953,40 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         }
     }
 
+    /**
+     * Tailorbird: true when an enum's constants go one per line even without {@code enumConstantsOnOwnLines}: a
+     * constant has a class body or an annotation, which take several lines, or there is a comment among the
+     * constants, which belongs to one of them.
+     */
+    private boolean enumConstantsNeedOwnLines(List<VariableTree> enumConstants) {
+        for (VariableTree enumConstant : enumConstants) {
+            if (!enumConstant.getModifiers().getAnnotations().isEmpty()
+                    || ((NewClassTree) enumConstant.getInitializer()).getClassBody() != null) {
+                return true;
+            }
+        }
+        Input input = builder.getInput();
+        int start = getStartPosition(enumConstants.get(0));
+        int end = getEndPosition(getLast(enumConstants), getCurrentPath());
+        for (Input.Token token : input.getPositionTokenMap()
+                .subRangeMap(Range.closedOpen(start, end))
+                .asMapOfRanges()
+                .values()) {
+            if (hasComment(token.getToksBefore()) || hasComment(token.getToksAfter())) {
+                return true;
+            }
+        }
+        // A comment after the last constant's trailing comma.
+        Optional<? extends Input.Token> next = getNextToken(input, end);
+        return next.isPresent()
+                && next.get().getTok().getText().equals(",")
+                && hasComment(next.get().getToksAfter());
+    }
+
+    private static boolean hasComment(List<? extends Input.Tok> toks) {
+        return toks.stream().anyMatch(Input.Tok::isComment);
+    }
+
     public boolean visitEnumDeclaration(ClassTree node) {
         sync(node);
         builder.open(ZERO);
@@ -1021,14 +1056,26 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             builder.blankLineWanted(BlankLineWanted.NO);
             builder.forcedBreak();
             builder.open(ZERO);
+            // Tailorbird: without enumConstantsOnOwnLines the constants share a line while they fit.
+            boolean fillConstants = tailorbird()
+                    && !rule(TailorbirdRules::enumConstantsOnOwnLines)
+                    && !enumConstants.isEmpty()
+                    && !enumConstantsNeedOwnLines(enumConstants);
             boolean first = true;
             for (VariableTree enumConstant : enumConstants) {
                 if (!first) {
                     token(",");
-                    builder.forcedBreak();
-                    builder.blankLineWanted(preserveBlankLine());
+                    if (fillConstants) {
+                        builder.breakToFill(" ");
+                    } else {
+                        builder.forcedBreak();
+                        builder.blankLineWanted(preserveBlankLine());
+                    }
                 }
-                markForPartialFormat();
+                if (first || !fillConstants) {
+                    // Constants that share lines are formatted together when only some lines are formatted.
+                    markForPartialFormat();
+                }
                 visitEnumConstantDeclaration(enumConstant);
                 first = false;
             }
