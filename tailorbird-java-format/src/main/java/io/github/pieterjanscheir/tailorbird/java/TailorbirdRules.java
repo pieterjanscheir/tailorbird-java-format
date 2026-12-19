@@ -54,6 +54,7 @@ public final class TailorbirdRules {
     private final boolean elseCatchFinallyOnOwnLine;
     private final boolean enumConstantsOnOwnLines;
     private final boolean keepTypedBlankLines;
+    private final int maxKeptBlankLines;
     private final boolean blankLinesAroundClassBody;
     private final boolean blankLinesBetweenFields;
     private final boolean blankLinesAroundFieldsWithJavadoc;
@@ -89,6 +90,7 @@ public final class TailorbirdRules {
         this.elseCatchFinallyOnOwnLine = b.elseCatchFinallyOnOwnLine;
         this.enumConstantsOnOwnLines = b.enumConstantsOnOwnLines;
         this.keepTypedBlankLines = b.keepTypedBlankLines;
+        this.maxKeptBlankLines = b.maxKeptBlankLines;
         this.blankLinesAroundClassBody = b.blankLinesAroundClassBody;
         this.blankLinesBetweenFields = b.blankLinesBetweenFields;
         this.blankLinesAroundFieldsWithJavadoc = b.blankLinesAroundFieldsWithJavadoc;
@@ -148,6 +150,7 @@ public final class TailorbirdRules {
                 .elseCatchFinallyOnOwnLine(false)
                 .enumConstantsOnOwnLines(true)
                 .keepTypedBlankLines(true)
+                .maxKeptBlankLines(1)
                 .blankLinesAroundClassBody(false)
                 .blankLinesBetweenFields(false)
                 .blankLinesAroundFieldsWithJavadoc(true)
@@ -285,6 +288,14 @@ public final class TailorbirdRules {
         return keepTypedBlankLines;
     }
 
+    /**
+     * With {@link #keepTypedBlankLines()}, how many blank lines in a row are kept where blank lines were typed; more
+     * are reduced to this number.
+     */
+    public int maxKeptBlankLines() {
+        return maxKeptBlankLines;
+    }
+
     /** One blank line after a class header and before the class's closing brace. */
     public boolean blankLinesAroundClassBody() {
         return blankLinesAroundClassBody;
@@ -407,6 +418,7 @@ public final class TailorbirdRules {
                 && elseCatchFinallyOnOwnLine == o.elseCatchFinallyOnOwnLine
                 && enumConstantsOnOwnLines == o.enumConstantsOnOwnLines
                 && keepTypedBlankLines == o.keepTypedBlankLines
+                && maxKeptBlankLines == o.maxKeptBlankLines
                 && blankLinesAroundClassBody == o.blankLinesAroundClassBody
                 && blankLinesBetweenFields == o.blankLinesBetweenFields
                 && blankLinesAroundFieldsWithJavadoc == o.blankLinesAroundFieldsWithJavadoc
@@ -445,6 +457,7 @@ public final class TailorbirdRules {
                 elseCatchFinallyOnOwnLine,
                 enumConstantsOnOwnLines,
                 keepTypedBlankLines,
+                maxKeptBlankLines,
                 blankLinesAroundClassBody,
                 blankLinesBetweenFields,
                 blankLinesAroundFieldsWithJavadoc,
@@ -488,6 +501,7 @@ public final class TailorbirdRules {
         private boolean elseCatchFinallyOnOwnLine = false;
         private boolean enumConstantsOnOwnLines = true;
         private boolean keepTypedBlankLines = false;
+        private int maxKeptBlankLines = 1;
         private boolean blankLinesAroundClassBody = true;
         private boolean blankLinesBetweenFields = false;
         private boolean blankLinesAroundFieldsWithJavadoc = false;
@@ -597,6 +611,11 @@ public final class TailorbirdRules {
 
         public Builder keepTypedBlankLines(boolean value) {
             this.keepTypedBlankLines = value;
+            return this;
+        }
+
+        public Builder maxKeptBlankLines(int value) {
+            this.maxKeptBlankLines = requireAtLeast("blankLines.maxKept", value, 1);
             return this;
         }
 

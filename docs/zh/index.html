@@ -245,6 +245,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>需要换行的字符串拼接保留你在 <code>+</code> 处的换行，因此第二次运行得到相同的布局。</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>紧跟在行尾 <code>//</code> 注释下一行、且位于同一列的 <code>//</code> 注释视为它的延续，因此换行后的行尾注释在下一次运行时保持原位。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
+    <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>启用 <code>keepTyped</code> 时，最多保留多少个连续空行；超出的部分会减少到这个数量。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>在类声明头之后和类的右花括号之前各保留一个空行。</td></tr>
     <tr><td><a href="#rule-blanklines-betweenfields"><code>blankLines.betweenFields</code></a></td><td><code>false</code></td><td>像方法一样，在每个字段前后添加空行。为 false 时，字段之间不留空行，即使字段带有 JavaDoc 也是如此。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundfieldswithjavadoc"><code>blankLines.aroundFieldsWithJavadoc</code></a></td><td><code>false</code></td><td>与上游一样，在每个带 JavaDoc 的字段前后添加空行，即使 <code>betweenFields</code> 为 false。</td></tr>
@@ -284,6 +285,7 @@ wrapping:
   trailingCommentContinuation: true
 blankLines:
   keepTyped: false
+  maxKept: 1
   aroundClassBody: true
   betweenFields: false
   aroundFieldsWithJavadoc: false
@@ -900,6 +902,46 @@ class Orders {
         int a = 1;
 
         int b = 2;
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-blanklines-maxkept">
+<h4><code>blankLines.maxKept</code></h4>
+<p>在你输入了空行的位置，最多保留多少个连续空行；超出的部分会减少到这个数量。仅在 <code>blankLines.keepTyped: true</code> 时生效。导入列表内部及其后的空行由 <code>imports</code> 设置决定。</p>
+<table class="rule-facts"><tr><th>取值</th><td>整数，至少为 1</td></tr><tr><th>默认值</th><td><code>1</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>1</code> · <code>google</code>: <code>1</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    void run() {
+        first();
+
+
+
+        second();
+
+        third();
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">blankLines:<br>&nbsp;&nbsp;keepTyped: true<br>&nbsp;&nbsp;maxKept: 1</div><pre><code>class Example {
+
+    void run() {
+        first();
+
+        second();
+
+        third();
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">blankLines:<br>&nbsp;&nbsp;keepTyped: true<br>&nbsp;&nbsp;maxKept: 2</div><pre><code>class Example {
+
+    void run() {
+        first();
+
+
+        second();
+
+        third();
     }
 
 }</code></pre></div>

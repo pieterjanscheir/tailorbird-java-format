@@ -64,6 +64,7 @@ import javax.annotation.Nullable;
  *   trailingCommentContinuation: true
  * blankLines:
  *   keepTyped: false
+ *   maxKept: 1
  *   aroundClassBody: true
  *   betweenFields: false
  *   aroundFieldsWithJavadoc: false
@@ -120,6 +121,7 @@ public final class TailorbirdConfig {
                     .put("elseCatchFinallyOnOwnLine", (b, v) -> b.elseCatchFinallyOnOwnLine(v.bool()))
                     .put("enumConstantsOnOwnLines", (b, v) -> b.enumConstantsOnOwnLines(v.bool()))
                     .put("blankLines.keepTyped", (b, v) -> b.keepTypedBlankLines(v.bool()))
+                    .put("blankLines.maxKept", (b, v) -> b.maxKeptBlankLines(v.integer()))
                     .put("blankLines.aroundClassBody", (b, v) -> b.blankLinesAroundClassBody(v.bool()))
                     .put("blankLines.betweenFields", (b, v) -> b.blankLinesBetweenFields(v.bool()))
                     .put("blankLines.aroundFieldsWithJavadoc", (b, v) -> b.blankLinesAroundFieldsWithJavadoc(v.bool()))
