@@ -1,0 +1,12 @@
+class LineCommentTrailingSpaces<T, U>
+    extends Base<T, U> // after extends
+    implements Runnable {
+
+    int pick(int a, int b) {
+        int e = a > b // before question
+            ? a // before colon
+            : b;
+        return e; // the result
+    }
+
+}
