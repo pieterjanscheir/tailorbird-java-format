@@ -1,0 +1,4 @@
+preset: palantir
+wrapping:
+  extendsImplementsOnOwnLines: true
+  throwsOnOwnLine: true

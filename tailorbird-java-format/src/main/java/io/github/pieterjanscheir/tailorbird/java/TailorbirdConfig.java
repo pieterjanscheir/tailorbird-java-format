@@ -66,6 +66,8 @@ import javax.annotation.Nullable;
  *   keepStringConcatLineBreaks: true
  *   trailingCommentContinuation: true
  *   caseGuardOnCaseLine: true
+ *   extendsImplementsOnOwnLines: false
+ *   throwsOnOwnLine: false
  * blankLines:
  *   keepTyped: false
  *   maxKept: 1
@@ -115,6 +117,8 @@ public final class TailorbirdConfig {
                     .put("wrapping.keepStringConcatLineBreaks", (b, v) -> b.keepStringConcatLineBreaks(v.bool()))
                     .put("wrapping.trailingCommentContinuation", (b, v) -> b.trailingCommentContinuation(v.bool()))
                     .put("wrapping.caseGuardOnCaseLine", (b, v) -> b.caseGuardOnCaseLine(v.bool()))
+                    .put("wrapping.extendsImplementsOnOwnLines", (b, v) -> b.extendsImplementsOnOwnLines(v.bool()))
+                    .put("wrapping.throwsOnOwnLine", (b, v) -> b.throwsOnOwnLine(v.bool()))
                     .put("indent", (b, v) -> b.indent(v.integer()))
                     .put("continuationIndent", (b, v) -> b.continuationIndent(v.integer()))
                     .put("indentWithTabs", (b, v) -> b.indentWithTabs(v.bool()))

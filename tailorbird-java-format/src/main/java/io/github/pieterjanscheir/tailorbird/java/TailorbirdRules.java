@@ -43,6 +43,8 @@ public final class TailorbirdRules {
     private final int methodChainColumnLimit;
     private final boolean trailingCommentContinuation;
     private final boolean caseGuardOnCaseLine;
+    private final boolean extendsImplementsOnOwnLines;
+    private final boolean throwsOnOwnLine;
     private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
@@ -83,6 +85,8 @@ public final class TailorbirdRules {
         this.methodChainColumnLimit = b.methodChainColumnLimit;
         this.trailingCommentContinuation = b.trailingCommentContinuation;
         this.caseGuardOnCaseLine = b.caseGuardOnCaseLine;
+        this.extendsImplementsOnOwnLines = b.extendsImplementsOnOwnLines;
+        this.throwsOnOwnLine = b.throwsOnOwnLine;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
@@ -148,6 +152,8 @@ public final class TailorbirdRules {
                 .keepStringConcatLineBreaks(false)
                 .trailingCommentContinuation(false)
                 .caseGuardOnCaseLine(false)
+                .extendsImplementsOnOwnLines(false)
+                .throwsOnOwnLine(false)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -233,6 +239,22 @@ public final class TailorbirdRules {
      */
     public boolean caseGuardOnCaseLine() {
         return caseGuardOnCaseLine;
+    }
+
+    /**
+     * Whether the {@code extends}, {@code implements} and {@code permits} clauses of a class, interface, record or enum
+     * each start their own line. When false, a clause moves to the next line only when the header doesn't fit.
+     */
+    public boolean extendsImplementsOnOwnLines() {
+        return extendsImplementsOnOwnLines;
+    }
+
+    /**
+     * Whether a method's or constructor's {@code throws} clause starts its own line. When false, it moves to the next
+     * line only when it doesn't fit after the parameters.
+     */
+    public boolean throwsOnOwnLine() {
+        return throwsOnOwnLine;
     }
 
     /**
@@ -448,6 +470,8 @@ public final class TailorbirdRules {
                 && methodChainColumnLimit == o.methodChainColumnLimit
                 && trailingCommentContinuation == o.trailingCommentContinuation
                 && caseGuardOnCaseLine == o.caseGuardOnCaseLine
+                && extendsImplementsOnOwnLines == o.extendsImplementsOnOwnLines
+                && throwsOnOwnLine == o.throwsOnOwnLine
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
@@ -491,6 +515,8 @@ public final class TailorbirdRules {
                 methodChainColumnLimit,
                 trailingCommentContinuation,
                 caseGuardOnCaseLine,
+                extendsImplementsOnOwnLines,
+                throwsOnOwnLine,
                 keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
@@ -539,6 +565,8 @@ public final class TailorbirdRules {
         private int methodChainColumnLimit = 80;
         private boolean trailingCommentContinuation = true;
         private boolean caseGuardOnCaseLine = true;
+        private boolean extendsImplementsOnOwnLines = false;
+        private boolean throwsOnOwnLine = false;
         private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
@@ -785,6 +813,16 @@ public final class TailorbirdRules {
 
         public Builder caseGuardOnCaseLine(boolean value) {
             this.caseGuardOnCaseLine = value;
+            return this;
+        }
+
+        public Builder extendsImplementsOnOwnLines(boolean value) {
+            this.extendsImplementsOnOwnLines = value;
+            return this;
+        }
+
+        public Builder throwsOnOwnLine(boolean value) {
+            this.throwsOnOwnLine = value;
             return this;
         }
 

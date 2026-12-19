@@ -1,0 +1,77 @@
+class HeaderClausesOnOwnLines
+    extends Base
+    implements Runnable, Comparable<HeaderClausesOnOwnLines> {
+
+    HeaderClausesOnOwnLines()
+        throws IOException {}
+
+    void run(int first, int second)
+        throws IOException, InterruptedException {
+        go();
+    }
+
+    abstract <T extends Comparable<T>> T longMethodName(
+        String firstParameterName, String secondParameterName, String third)
+        throws IOException;
+
+    void plain() {}
+
+    class Plain {}
+
+    class OnlyExtends
+        extends Base {}
+
+    class Generic<T extends Number>
+        extends Base
+        implements Runnable {}
+
+    sealed interface Shape
+        extends Comparable<Shape>, java.io.Serializable
+        permits Circle, Square {}
+
+    record Circle(int radius)
+        implements Shape {}
+
+    record Square(int side)
+        implements Shape, Runnable {
+
+        Square {
+            check(side);
+        }
+
+    }
+
+    record LongRecord(String firstComponentName, String secondComponentName, String thirdComponentName, int fourth)
+        implements Shape {}
+
+    record LongerRecord(
+        String firstComponentName, String secondComponentName, String thirdComponentName, int fourth, int fifthComponent
+    )
+        implements Shape {}
+
+    record NoComponents()
+        implements Shape {}
+
+    enum Color
+        implements Runnable, java.io.Serializable {
+        RED
+    }
+
+    enum Bare {
+        A
+    }
+
+    Object anonymous = new Base() {
+
+        void f()
+            throws IOException {}
+    };
+
+    interface Api {
+
+        void call()
+            throws IOException;
+
+    }
+
+}

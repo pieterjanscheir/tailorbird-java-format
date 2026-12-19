@@ -199,6 +199,12 @@ public class Java14InputAstVisitor extends JavaInputAstVisitor {
             }
             ImmutableList<JCVariableDecl> parameters = recordVariables(node);
             token("(");
+            // Tailorbird: with implements on its own line, the components are a level of their own, so that line break
+            // doesn't make them break too.
+            boolean componentsLevel = hasSuperInterfaceTypes && rule(TailorbirdRules::extendsImplementsOnOwnLines);
+            if (componentsLevel) {
+                builder.open(ZERO);
+            }
             if (!parameters.isEmpty()) {
                 // Break before args.
                 if (rule(TailorbirdRules::closingParenOnOwnLine)) {
@@ -214,8 +220,11 @@ public class Java14InputAstVisitor extends JavaInputAstVisitor {
                 closingParenBreak();
             }
             token(")");
+            if (componentsLevel) {
+                builder.close();
+            }
             if (hasSuperInterfaceTypes) {
-                builder.breakToFill(" ");
+                superTypesClauseBreak();
                 builder.open(node.getImplementsClause().size() > 1 ? plusFour : ZERO);
                 token("implements");
                 builder.space();

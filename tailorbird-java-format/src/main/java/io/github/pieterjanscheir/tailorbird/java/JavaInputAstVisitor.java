@@ -1004,7 +1004,11 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         builder.close();
         if (!node.getImplementsClause().isEmpty()) {
             builder.open(plusFour);
-            builder.breakOp(" ");
+            if (rule(TailorbirdRules::extendsImplementsOnOwnLines)) {
+                builder.forcedBreak();
+            } else {
+                builder.breakOp(" ");
+            }
             builder.open(plusFour);
             token("implements");
             builder.breakOp(" ");
@@ -1682,7 +1686,12 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
                 maybeAddDims(dims);
             }
             if (!node.getThrows().isEmpty()) {
-                builder.breakToFill(" ");
+                if (rule(TailorbirdRules::throwsOnOwnLine)) {
+                    // Tailorbird: the throws clause always on its own line.
+                    builder.forcedBreak();
+                } else {
+                    builder.breakToFill(" ");
+                }
                 builder.open(plusFour);
                 {
                     visitThrowsClause(node.getThrows());
@@ -2224,7 +2233,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
                         hasSuperclassType || hasSuperInterfaceTypes || hasPermitsTypes ? plusFour : ZERO);
             }
             if (hasSuperclassType) {
-                builder.breakToFill(" ");
+                superTypesClauseBreak();
                 token("extends");
                 builder.space();
                 scan(node.getExtendsClause(), null);
@@ -2368,6 +2377,19 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             }
             markForPartialFormat();
             token("}", plusTwo);
+        }
+    }
+
+    /**
+     * Tailorbird: the break before an extends, implements or permits clause in a type's header. With
+     * {@code wrapping.extendsImplementsOnOwnLines} the clause always starts its own line; otherwise only when the
+     * header doesn't fit.
+     */
+    protected final void superTypesClauseBreak() {
+        if (rule(TailorbirdRules::extendsImplementsOnOwnLines)) {
+            builder.forcedBreak();
+        } else {
+            builder.breakToFill(" ");
         }
     }
 
@@ -4129,7 +4151,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (types.isEmpty()) {
             return;
         }
-        builder.breakToFill(" ");
+        superTypesClauseBreak();
         builder.open(types.size() > 1 ? plusFour : ZERO);
         token(token);
         builder.space();

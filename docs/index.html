@@ -248,6 +248,8 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-keepstringconcatlinebreaks"><code>wrapping.keepStringConcatLineBreaks</code></a></td><td><code>true</code></td><td>A string concatenation that wraps keeps your line breaks at its <code>+</code>, so a second run gives the same layout.</td></tr>
     <tr><td><a href="#rule-wrapping-trailingcommentcontinuation"><code>wrapping.trailingCommentContinuation</code></a></td><td><code>true</code></td><td>A <code>//</code> comment right below a trailing <code>//</code> comment, at the same column, continues it, so a wrapped trailing comment stays where it is on the next run.</td></tr>
     <tr><td><a href="#rule-wrapping-caseguardoncaseline"><code>wrapping.caseGuardOnCaseLine</code></a></td><td><code>true</code></td><td>A case&#39;s <code>when</code> guard stays on the case&#39;s line while it fits.</td></tr>
+    <tr><td><a href="#rule-wrapping-extendsimplementsonownlines"><code>wrapping.extendsImplementsOnOwnLines</code></a></td><td><code>false</code></td><td>When true, the <code>extends</code>, <code>implements</code> and <code>permits</code> clauses of a type each start their own line.</td></tr>
+    <tr><td><a href="#rule-wrapping-throwsonownline"><code>wrapping.throwsOnOwnLine</code></a></td><td><code>false</code></td><td>When true, the <code>throws</code> clause of a method or constructor starts its own line.</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>Keep the blank lines you type in code and between members, as upstream does. When false they are removed and only the rules below add blank lines. <a href="#blank-lines">Example</a>.</td></tr>
     <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>With <code>keepTyped</code>, how many blank lines in a row are kept; more are reduced to this number.</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>One blank line after a class header and before the class's closing brace.</td></tr>
@@ -291,6 +293,8 @@ wrapping:
   keepStringConcatLineBreaks: true
   trailingCommentContinuation: true
   caseGuardOnCaseLine: true
+  extendsImplementsOnOwnLines: false
+  throwsOnOwnLine: false
 blankLines:
   keepTyped: false
   maxKept: 1
@@ -1012,6 +1016,54 @@ class Orders {
             }
             default -&gt; {}
         }
+    }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-extendsimplementsonownlines">
+<h4><code>wrapping.extendsImplementsOnOwnLines</code></h4>
+<p>When true, each <code>extends</code>, <code>implements</code> and <code>permits</code> clause in the header of a class, interface, record or enum starts its own line, indented by the continuation indent. When false, a clause moves to the next line only when the header doesn&#39;t fit on one line.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example extends Base implements Runnable, Closeable {
+    record Point(int x, int y) implements Shape {}
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;extendsImplementsOnOwnLines: false</div><pre><code>class Example extends Base implements Runnable, Closeable {
+
+    record Point(int x, int y) implements Shape {}
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;extendsImplementsOnOwnLines: true</div><pre><code>class Example
+    extends Base
+    implements Runnable, Closeable {
+
+    record Point(int x, int y)
+        implements Shape {}
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-throwsonownline">
+<h4><code>wrapping.throwsOnOwnLine</code></h4>
+<p>When true, the <code>throws</code> clause of a method or constructor always starts its own line, indented by the continuation indent. When false, it moves to the next line only when it doesn&#39;t fit after the parameters.</p>
+<table class="rule-facts"><tr><th>Values</th><td><code>true</code> or <code>false</code></td></tr><tr><th>Default</th><td><code>false</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>false</code> · <code>google</code>: <code>false</code></td></tr></table>
+<details><summary>Input</summary><pre><code>class Example {
+    void save(String name) throws IOException {
+        write(name);
+    }
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;throwsOnOwnLine: false</div><pre><code>class Example {
+
+    void save(String name) throws IOException {
+        write(name);
+    }
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;throwsOnOwnLine: true</div><pre><code>class Example {
+
+    void save(String name)
+        throws IOException {
+        write(name);
     }
 
 }</code></pre></div>
