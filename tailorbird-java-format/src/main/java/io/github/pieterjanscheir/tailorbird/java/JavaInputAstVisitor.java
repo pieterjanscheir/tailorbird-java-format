@@ -1439,9 +1439,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         boolean first = true;
         for (Tree type : node.getBounds()) {
             if (!first) {
-                builder.breakToFill(" ");
-                token("&");
-                builder.space();
+                typeBoundAmpersand();
             }
             scan(type, null);
             first = false;
@@ -1935,7 +1933,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             for (Tree typeArgument : node.getTypeArguments()) {
                 if (!first) {
                     token(",");
-                    builder.breakOp(" ");
+                    builder.breakOp(typeArgumentCommaSpace());
                 }
                 scan(typeArgument, null);
                 first = false;
@@ -2315,9 +2313,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             boolean first = true;
             for (Tree typeBound : node.getBounds()) {
                 if (!first) {
-                    builder.breakToFill(" ");
-                    token("&");
-                    builder.space();
+                    typeBoundAmpersand();
                 }
                 scan(typeBound, null);
                 first = false;
@@ -2444,6 +2440,23 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         if (!emptyBody && rule(TailorbirdRules::openingBraceOnOwnLine)) {
             builder.forcedBreak(plusIndent);
         } else {
+            builder.space();
+        }
+    }
+
+    /** Tailorbird: what follows a comma between type arguments or type parameters when the line doesn't break there. */
+    private String typeArgumentCommaSpace() {
+        return tailorbird() && !rule(TailorbirdRules::spaceAfterCommaInTypeArguments) ? "" : " ";
+    }
+
+    /** Tailorbird: the {@code &} between type bounds, with or without spaces around it. */
+    private void typeBoundAmpersand() {
+        if (tailorbird() && !rule(TailorbirdRules::spaceAroundAmpersandInTypeBounds)) {
+            builder.breakToFill("");
+            token("&");
+        } else {
+            builder.breakToFill(" ");
+            token("&");
             builder.space();
         }
     }
@@ -2997,7 +3010,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         for (TypeParameterTree typeParameter : typeParameters) {
             if (!first) {
                 token(",");
-                builder.breakOp(" ");
+                builder.breakOp(typeArgumentCommaSpace());
             }
             scan(typeParameter, null);
             first = false;
@@ -3471,7 +3484,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
         for (Tree typeArgument : typeArguments) {
             if (!first) {
                 token(",");
-                builder.breakToFill(" ");
+                builder.breakToFill(typeArgumentCommaSpace());
             }
             scan(typeArgument, null);
             first = false;
