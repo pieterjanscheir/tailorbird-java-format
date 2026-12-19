@@ -2034,7 +2034,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-annotations-fields">
 <h4><code>annotations.fields</code></h4>
-<p>Where field annotations go. <code>vertical</code> puts each annotation on its own line, as upstream always does. <code>inline</code> keeps them on the field&#39;s line while it fits within <code>lineLength</code>, and puts them one per line otherwise; handy for <code>@Mock</code> fields in tests. <code>keep</code> is <code>vertical</code> when you wrote a line break between the annotations and the field, and <code>inline</code> otherwise.</p>
+<p>Where field annotations go. <code>vertical</code> puts each annotation on its own line, as upstream always does. <code>inline</code> keeps them on the field&#39;s line while it fits within <code>lineLength</code>, and puts them above the field otherwise; handy for <code>@Mock</code> fields in tests. <code>keep</code> is <code>vertical</code> when you wrote a line break between the annotations and the field. Otherwise the annotations stay on the field&#39;s line while the field fits there; when it doesn&#39;t, they go one per line above it, so the next run finds them written vertically and leaves them as they are.</p>
 <table class="rule-facts"><tr><th>Values</th><td><code>vertical</code>, <code>inline</code> or <code>keep</code></td></tr><tr><th>Default</th><td><code>vertical</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>vertical</code> · <code>google</code>: <code>vertical</code></td></tr></table>
 <details><summary>Input</summary><pre><code>class Example {
     @Mock private OrderService orderService;
@@ -2070,7 +2070,7 @@ class Example {
 </div></div>
 <div class="rule" id="rule-annotations-parameters">
 <h4><code>annotations.parameters</code></h4>
-<p>Where the annotations of method and constructor parameters go, with the same three values. <code>inline</code> is upstream&#39;s layout. With <code>vertical</code>, or <code>keep</code> on a parameter written that way, each annotation goes on its own line and the parameters go one per line. Record components keep upstream&#39;s layout.</p>
+<p>Where the annotations of method and constructor parameters go, with the same three values. <code>inline</code> is upstream&#39;s layout. With <code>vertical</code>, or <code>keep</code> on a parameter written that way, each annotation goes on its own line and the parameters go one per line. With <code>keep</code>, a parameter written on one line that doesn&#39;t fit there gets its annotations one per line too, so the next run leaves it as it is. Record components keep upstream&#39;s layout otherwise.</p>
 <table class="rule-facts"><tr><th>Values</th><td><code>vertical</code>, <code>inline</code> or <code>keep</code></td></tr><tr><th>Default</th><td><code>inline</code></td></tr><tr><th>In presets</th><td><code>palantir</code>: <code>inline</code> · <code>google</code>: <code>inline</code></td></tr></table>
 <details><summary>Input</summary><pre><code>class Example {
     void place(@Nullable

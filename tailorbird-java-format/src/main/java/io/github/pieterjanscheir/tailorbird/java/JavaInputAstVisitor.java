@@ -169,7 +169,13 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
     /** Direction for Annotations (usually VERTICAL). */
     protected enum Direction {
         VERTICAL,
-        HORIZONTAL;
+        HORIZONTAL,
+        /**
+         * Tailorbird: on the declaration's line when the whole declaration fits there, and one per line otherwise, with
+         * the declaration below them, which is exactly the vertical layout. So a second run, which finds the
+         * annotations written vertically, gives the same result.
+         */
+        TOGETHER;
 
         boolean isVertical() {
             return this == VERTICAL;
@@ -2577,7 +2583,13 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             return EMPTY_LIST;
         }
         Deque<AnnotationTree> annotations = new ArrayDeque<>(annotationTrees);
-        builder.open(ZERO);
+        // Tailorbird: annotations that break together with the declaration have their breaks in the declaration's
+        // level, next to the break after the last one; otherwise they are a level of their own, which stays on one line
+        // while the annotations fit there.
+        boolean ownLevel = annotationsDirection != Direction.TOGETHER;
+        if (ownLevel) {
+            builder.open(ZERO);
+        }
         boolean first = true;
         boolean lastWasAnnotation = false;
         while (!annotations.isEmpty()) {
@@ -2594,7 +2606,9 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             first = false;
             lastWasAnnotation = true;
         }
-        builder.close();
+        if (ownLevel) {
+            builder.close();
+        }
 
         // pjf specific: record params should take into consideration the columnLimit
         ImmutableList<Op> trailingBreak = isRecordParameter
@@ -3882,9 +3896,10 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
                 && !modifiers.get().getAnnotations().isEmpty()) {
             if (!isInRecord(modifiers.get())) {
                 // Tailorbird: when the rules put parameter annotations on their own lines, the type lines up with them.
-                boolean chosenVertical = annotationsDirection.isVertical()
-                        && rules != null
-                        && rules.parameterAnnotations() != AnnotationPlacement.INLINE;
+                boolean chosenVertical = annotationsDirection == Direction.TOGETHER
+                        || (annotationsDirection.isVertical()
+                                && rules != null
+                                && rules.parameterAnnotations() != AnnotationPlacement.INLINE);
                 builder.open(chosenVertical ? ZERO : plusFour);
             } else {
                 // pjf specific: we are enforcing the column limit for annotated parameters of records
@@ -4334,7 +4349,9 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
 
     /**
      * Tailorbird: the direction for a declaration's annotations under {@code placement}. {@code KEEP} is vertical when
-     * the input has a line break between the first annotation and the token after the last one.
+     * the input has a line break between the first annotation and the token after the last one. Otherwise the
+     * annotations stay on the declaration's line while the declaration fits there, and go one per line when it
+     * doesn't, so that the next run, which then finds them written vertically, leaves them as they are.
      */
     private Direction annotationDirection(ModifiersTree modifiers, AnnotationPlacement placement) {
         switch (placement) {
@@ -4343,7 +4360,7 @@ public class JavaInputAstVisitor extends TreePathScanner<Void, Void> {
             case INLINE:
                 return Direction.HORIZONTAL;
             case KEEP:
-                return annotationsWrittenVertically(modifiers) ? Direction.VERTICAL : Direction.HORIZONTAL;
+                return annotationsWrittenVertically(modifiers) ? Direction.VERTICAL : Direction.TOGETHER;
         }
         throw new IllegalArgumentException("Unknown annotation placement: " + placement);
     }

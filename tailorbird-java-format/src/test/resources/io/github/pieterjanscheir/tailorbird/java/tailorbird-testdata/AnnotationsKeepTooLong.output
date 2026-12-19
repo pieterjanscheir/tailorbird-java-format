@@ -1,0 +1,38 @@
+class AnnotationsKeepTooLong {
+
+    @Inject @Named("short") private Service fits;
+    @JsonProperty("bonus_buy")
+    @JsonPropertyDescription("Games with purchasable bonuses, a long description.")
+    private boolean bonusBuy;
+    @Nullable
+    private Map<String, List<String>> oneAnnotation = createTheMapWithAVeryLongFactoryMethodName(firstArgument, second);
+    @Inject
+    @Nullable
+    private Map<String, List<String>> twoAnnotations = createTheMapWithAVeryLongFactoryMethodName(firstArgument);
+    @Inject
+    @Named("typed vertically")
+    private Service vertical;
+
+    void fits(@Nullable @Deprecated String first, @Nullable String second) {}
+
+    void tooLong(
+        @Nullable
+        @Deprecated
+        ImmutableList<String> veryVeryLoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong,
+        @Nullable String second
+    ) {}
+
+    void oneAnnotationTooLong(
+        @Nullable
+        ImmutableList<String> veryVeryLooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
+    ) {}
+
+    record Pair(
+        @Nullable @Deprecated String fits,
+
+        @Nullable
+        @Deprecated
+        ImmutableList<String> veryVeryLooooooooooooooooooooooooooooooooooooooooooooooooooooooooooong
+    ) {}
+
+}
