@@ -46,6 +46,7 @@ public final class TailorbirdRules {
     private final boolean extendsImplementsOnOwnLines;
     private final boolean throwsOnOwnLine;
     private final boolean binaryOperatorAtLineEnd;
+    private final boolean wrapLineComments;
     private final boolean keepStringConcatLineBreaks;
     private final int indent;
     private final int continuationIndent;
@@ -91,6 +92,7 @@ public final class TailorbirdRules {
         this.extendsImplementsOnOwnLines = b.extendsImplementsOnOwnLines;
         this.throwsOnOwnLine = b.throwsOnOwnLine;
         this.binaryOperatorAtLineEnd = b.binaryOperatorAtLineEnd;
+        this.wrapLineComments = b.wrapLineComments;
         this.keepStringConcatLineBreaks = b.keepStringConcatLineBreaks;
         this.indent = b.indent;
         this.continuationIndent = b.continuationIndent;
@@ -161,6 +163,7 @@ public final class TailorbirdRules {
                 .extendsImplementsOnOwnLines(false)
                 .throwsOnOwnLine(false)
                 .binaryOperatorAtLineEnd(false)
+                .wrapLineComments(true)
                 .indent(4)
                 .continuationIndent(8)
                 .indentWithTabs(false)
@@ -272,6 +275,14 @@ public final class TailorbirdRules {
      */
     public boolean binaryOperatorAtLineEnd() {
         return binaryOperatorAtLineEnd;
+    }
+
+    /**
+     * Whether a {@code //} comment that is longer than the line length is wrapped onto the next lines. When false,
+     * it is left on one line.
+     */
+    public boolean wrapLineComments() {
+        return wrapLineComments;
     }
 
     /**
@@ -508,6 +519,7 @@ public final class TailorbirdRules {
                 && extendsImplementsOnOwnLines == o.extendsImplementsOnOwnLines
                 && throwsOnOwnLine == o.throwsOnOwnLine
                 && binaryOperatorAtLineEnd == o.binaryOperatorAtLineEnd
+                && wrapLineComments == o.wrapLineComments
                 && keepStringConcatLineBreaks == o.keepStringConcatLineBreaks
                 && indent == o.indent
                 && continuationIndent == o.continuationIndent
@@ -556,6 +568,7 @@ public final class TailorbirdRules {
                 extendsImplementsOnOwnLines,
                 throwsOnOwnLine,
                 binaryOperatorAtLineEnd,
+                wrapLineComments,
                 keepStringConcatLineBreaks,
                 indent,
                 continuationIndent,
@@ -609,6 +622,7 @@ public final class TailorbirdRules {
         private boolean extendsImplementsOnOwnLines = false;
         private boolean throwsOnOwnLine = false;
         private boolean binaryOperatorAtLineEnd = false;
+        private boolean wrapLineComments = true;
         private boolean keepStringConcatLineBreaks = true;
         private int indent = 4;
         private int continuationIndent = 4;
@@ -882,6 +896,11 @@ public final class TailorbirdRules {
 
         public Builder binaryOperatorAtLineEnd(boolean value) {
             this.binaryOperatorAtLineEnd = value;
+            return this;
+        }
+
+        public Builder wrapLineComments(boolean value) {
+            this.wrapLineComments = value;
             return this;
         }
 

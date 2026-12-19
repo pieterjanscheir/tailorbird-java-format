@@ -1,0 +1,14 @@
+class LineCommentsNotWrapped {
+
+    // A comment on its own line that is much longer than the line length allows, so that the formatter would normally wrap it onto a second line.
+    int
+        field; // A trailing comment that is much longer than the line length allows, so that the formatter would normally wrap it.
+
+    // no space after the slashes, and also much longer than the line length allows, so that the formatter would normally wrap it onto a second line
+    void run() {
+        go(); // short
+        /* A block comment that is much longer than the line length allows; block comments are never wrapped anyway, are they. */
+        stop();
+    }
+
+}

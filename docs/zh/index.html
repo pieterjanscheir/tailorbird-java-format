@@ -253,6 +253,7 @@ files=$(git diff --cached --name-only --diff-filter=ACM -- '*.java')
     <tr><td><a href="#rule-wrapping-extendsimplementsonownlines"><code>wrapping.extendsImplementsOnOwnLines</code></a></td><td><code>false</code></td><td>为 true 时，类型的 <code>extends</code>、<code>implements</code> 和 <code>permits</code> 子句各自另起一行。</td></tr>
     <tr><td><a href="#rule-wrapping-throwsonownline"><code>wrapping.throwsOnOwnLine</code></a></td><td><code>false</code></td><td>为 true 时，方法或构造器的 <code>throws</code> 子句另起一行。</td></tr>
     <tr><td><a href="#rule-wrapping-binaryoperatoratlineend"><code>wrapping.binaryOperatorAtLineEnd</code></a></td><td><code>false</code></td><td>为 true 时，折行的二元表达式在运算符之后断行，运算符位于行尾。为 false 时，每个续行以运算符开头。</td></tr>
+    <tr><td><a href="#rule-wrapping-linecomments"><code>wrapping.lineComments</code></a></td><td><code>true</code></td><td>为 true 时，超过行长度的 <code>//</code> 注释会折到后续行。为 false 时，它保持在一行内。</td></tr>
     <tr><td><a href="#rule-blanklines-keeptyped"><code>blankLines.keepTyped</code></a></td><td><code>false</code></td><td>与上游一样，保留你在代码中和成员之间输入的空行。为 false 时这些空行会被删除，只由下面的规则添加空行。<a href="#blank-lines">示例</a>。</td></tr>
     <tr><td><a href="#rule-blanklines-maxkept"><code>blankLines.maxKept</code></a></td><td><code>1</code></td><td>启用 <code>keepTyped</code> 时，最多保留多少个连续空行；超出的部分会减少到这个数量。</td></tr>
     <tr><td><a href="#rule-blanklines-aroundclassbody"><code>blankLines.aroundClassBody</code></a></td><td><code>true</code></td><td>在类声明头之后和类的右花括号之前各保留一个空行。</td></tr>
@@ -301,6 +302,7 @@ wrapping:
   extendsImplementsOnOwnLines: false
   throwsOnOwnLine: false
   binaryOperatorAtLineEnd: false
+  lineComments: true
 blankLines:
   keepTyped: false
   maxKept: 1
@@ -1177,6 +1179,29 @@ class Orders {
             age &gt;= MINIMUM_AGE &amp;&amp;
             age &lt;= MAXIMUM_AGE;
     }
+
+}</code></pre></div>
+</div></div>
+<div class="rule" id="rule-wrapping-linecomments">
+<h4><code>wrapping.lineComments</code></h4>
+<p>为 true 时，超过行长度的 <code>//</code> 注释会被折行：其余部分在后续行继续，每行以 <code>//</code> 开头。为 false 时，过长的 <code>//</code> 注释保持在一行内，这样被注释掉的代码、链接和注释中的表格都保持原样。块注释永远不会被折行，JavaDoc 则由 <code>javadoc.wrap</code> 决定。</p>
+<table class="rule-facts"><tr><th>取值</th><td><code>true</code> 或 <code>false</code></td></tr><tr><th>默认值</th><td><code>true</code></td></tr><tr><th>各预设中的值</th><td><code>palantir</code>: <code>true</code> · <code>google</code>: <code>true</code></td></tr></table>
+<details><summary>输入</summary><pre><code>class Example {
+    // See https://example.com/docs/formatting/line-comments for the reason this value is not read from the configuration file.
+    int limit = 120;
+}</code></pre></details>
+<div class="compare">
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;lineComments: true</div><pre><code>class Example {
+
+    // See https://example.com/docs/formatting/line-comments for the reason this value is not read from the
+    // configuration file.
+    int limit = 120;
+
+}</code></pre></div>
+<div><div class="label yaml">wrapping:<br>&nbsp;&nbsp;lineComments: false</div><pre><code>class Example {
+
+    // See https://example.com/docs/formatting/line-comments for the reason this value is not read from the configuration file.
+    int limit = 120;
 
 }</code></pre></div>
 </div></div>
