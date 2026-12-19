@@ -1,0 +1,27 @@
+package example;
+
+class Clauses {
+    void typedBlankLines(int x) {
+        if (x > 0) {
+            up();
+
+        }
+        else if (x < 0) {
+
+            down();
+        }
+        else {
+            stay();
+        }
+
+        try {
+            open();
+        }
+        catch (IOException e) {
+            report(e);
+        }
+        finally {
+            close();
+        }
+    }
+}
