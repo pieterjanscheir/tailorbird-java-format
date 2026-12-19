@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Whitespace typed after a {@code //} comment is not part of the comment: the code before the comment is laid out as
- * if the whitespace wasn't there, which is how the output has it. Under {@code wrapping.trailingCommentContinuation}.
+ * if the whitespace wasn't there, which is how the output has it. The same goes for whitespace after a parameter
+ * comment at the end of a line. Under {@code wrapping.trailingCommentContinuation}.
  */
 class TailorbirdLineCommentTest {
 
@@ -78,6 +79,27 @@ class TailorbirdLineCommentTest {
 
         String formatted = format(withTrailingSpaces, rules);
 
+        assertThat(formatted).isEqualTo(format(clean, rules));
+        assertThat(format(formatted, rules)).isEqualTo(formatted);
+    }
+
+    @Test
+    void spaces_after_a_parameter_comment_at_the_end_of_a_line_do_not_keep_it_on_its_own_line()
+            throws FormatterException {
+        String clean = """
+            class Example {
+                void run() {
+                    call(first, /*keepGoing=*/
+                            false, second);
+                }
+            }
+            """;
+        String withTrailingSpaces = clean.replace("/*keepGoing=*/", "/*keepGoing=*/   ");
+        TailorbirdRules rules = TailorbirdRules.defaults();
+
+        String formatted = format(withTrailingSpaces, rules);
+
+        assertThat(formatted).contains("call(first, /*keepGoing=*/ false, second);");
         assertThat(formatted).isEqualTo(format(clean, rules));
         assertThat(format(formatted, rules)).isEqualTo(formatted);
     }

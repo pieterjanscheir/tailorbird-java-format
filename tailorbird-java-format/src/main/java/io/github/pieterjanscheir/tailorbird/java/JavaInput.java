@@ -292,7 +292,7 @@ public final class JavaInput extends Input {
         setLines(ImmutableList.copyOf(Newlines.lineIterator(text)));
         ImmutableList<Tok> toks = buildToks(text);
         positionToColumnMap = makePositionToColumnMap(toks);
-        tokens = buildTokens(toks);
+        tokens = buildTokens(toks, trailingCommentContinuation);
         ImmutableRangeMap.Builder<Integer, Token> tokenLocations = ImmutableRangeMap.builder();
         for (Token token : tokens) {
             Input.Tok end = JavaOutput.endTok(token);
@@ -642,7 +642,28 @@ public final class JavaInput extends Input {
         return columnI;
     }
 
-    private static ImmutableList<Token> buildTokens(List<Tok> toks) {
+    /**
+     * Tailorbird: the index after the newlines at {@code k}, which are dropped after a parameter comment. With
+     * {@code dropSpacesBeforeNewline}, spaces typed between the comment and the end of its line are dropped with the
+     * newline; left in, they kept the newline, and the comment stayed on a line of its own until the next run (#53).
+     */
+    private static int afterNewlines(List<Tok> toks, int k, boolean dropSpacesBeforeNewline) {
+        while (k < toks.size()) {
+            if (toks.get(k).isNewline()) {
+                k++;
+            } else if (dropSpacesBeforeNewline
+                    && isSpaces(toks.get(k))
+                    && k + 1 < toks.size()
+                    && toks.get(k + 1).isNewline()) {
+                k += 2;
+            } else {
+                break;
+            }
+        }
+        return k;
+    }
+
+    private static ImmutableList<Token> buildTokens(List<Tok> toks, boolean dropSpacesBeforeNewline) {
         ImmutableList.Builder<Token> tokens = ImmutableList.builder();
         int k = 0;
         int kN = toks.size();
@@ -656,10 +677,8 @@ public final class JavaInput extends Input {
                 Tok tok = toks.get(k++);
                 toksBefore.add(tok);
                 if (isParamComment(tok)) {
-                    while (toks.get(k).isNewline()) {
-                        // drop newlines after parameter comments
-                        k++;
-                    }
+                    // drop newlines after parameter comments
+                    k = afterNewlines(toks, k, dropSpacesBeforeNewline);
                 }
             }
             Tok tok = toks.get(k++);
@@ -697,9 +716,7 @@ public final class JavaInput extends Input {
                     tokens.add(new Token(toksBefore.build(), tok, toksAfter.build()));
                     toksBefore = ImmutableList.<Tok>builder().add(toks.get(k++));
                     // drop newlines after parameter comments
-                    while (toks.get(k).isNewline()) {
-                        k++;
-                    }
+                    k = afterNewlines(toks, k, dropSpacesBeforeNewline);
                     continue OUTERMOST;
                 }
                 Tok nonTokenAfter = toks.get(k++);
