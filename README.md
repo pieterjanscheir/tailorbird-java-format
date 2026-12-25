@@ -58,8 +58,11 @@ See [Default style](https://pieterjanscheir.github.io/tailorbird-java-format/#ru
 | JDK bootstrap | `io.github.pieterjanscheir.tailorbird:tailorbird-java-format-jdk-bootstrap` |
 | Maven plugin | `io.github.pieterjanscheir.tailorbird:tailorbird-maven-plugin` |
 
-Releases are published to GitHub Packages, which needs a personal access token with the `read:packages`
-scope, even for public packages. The jars are also attached to each [GitHub Release](https://github.com/pieterjanscheir/tailorbird-java-format/releases),
+**No version has been released yet** ([#5](https://github.com/pieterjanscheir/tailorbird-java-format/issues/5)). Until the first tag, install it
+in your local Maven repository with the `publishToMavenLocal` command below. The rest of this section describes how releases will be published.
+
+Releases go to GitHub Packages, which needs a personal access token with the `read:packages`
+scope, even for public packages. The jars will also be attached to each [GitHub Release](https://github.com/pieterjanscheir/tailorbird-java-format/releases),
 with a `tailorbird-<version>.zip` command-line launcher, native binaries for Linux, macOS and Windows, and
 their `SHA256SUMS`.
 
